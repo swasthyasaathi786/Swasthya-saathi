@@ -244,14 +244,14 @@ export default function SwasthyaSaathiApp() {
             {!founderUnlocked ? (
               <div className="flex flex-col sm:flex-row gap-3 max-w-md">
                 <input
-                  type="password"
+                  
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
                   type="password" inputMode="numeric" placeholder="Enter Founder PIN"
                   className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
                 />
                 <button
-                  type="button"
+                  
                   onClick={() => {
                     if (pinInput === FOUNDER_PIN) {
                       setFounderUnlocked(true);
