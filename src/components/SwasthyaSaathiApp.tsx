@@ -31,7 +31,7 @@ interface PatientRecord {
   emergency_contact: string;
 }
 
-const FOUNDER_PIN = "124485";
+const FOUNDER_PIN = (process.env.NEXT_PUBLIC_FOUNDER_PIN || "124485");
 
 export default function SwasthyaSaathiApp() {
   const [role, setRole] = useState<RoleMode>("patient");
@@ -247,7 +247,7 @@ export default function SwasthyaSaathiApp() {
                   type="password"
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Enter Founder PIN (124485)"
+                  type="password" inputMode="numeric" placeholder="Enter Founder PIN"
                   className="flex-1 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
                 />
                 <button
