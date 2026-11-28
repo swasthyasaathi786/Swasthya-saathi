@@ -454,7 +454,7 @@ return (
             />
             <div className="space-y-2">
               <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">
-                Interface 1 • Welcome Portal
+                WELCOME PORTAL
               </span>
               <h1 className="text-2xl md:text-3xl font-bold text-white">
                 Welcome to Swasthya Saathi
@@ -509,7 +509,7 @@ return (
                   className="w-10 h-10 rounded-xl p-1 bg-[#064e3b] bg-white object-contain"
                 />
                 <div>
-                  <div className="text-xs text-emerald-400 font-semibold">Interface 2 • Account Portal</div>
+                  <div className="text-xs text-emerald-400 font-semibold">Account Portal</div>
                   <h2 className="text-lg font-bold text-white">Register &amp; Log In</h2>
                 </div>
               </div>
@@ -649,18 +649,18 @@ return (
                   onClick={() => setPortalStage("welcome")}
                   className="px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-900"
                 >
-                  ← Interface 1: Welcome
+                  ← Welcome
                 </button>
                 <button
                   type="button"
                   onClick={() => setPortalStage("auth")}
                   className="px-2.5 py-1 rounded-lg border border-slate-800 text-emerald-300 hover:bg-slate-900"
                 >
-                  Interface 2: Register / Log In
+                  Register / Log In
                 </button>
               </div>
               <span className="text-slate-400">
-                Interface 3: QR Scan Portal (Patient Access • Role-Based • Emergency Glass-Break)
+                QR Scan Portal (Patient Access • Role-Based • Emergency Glass-Break)
               </span>
             </div>
           </div>
