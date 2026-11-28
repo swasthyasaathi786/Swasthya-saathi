@@ -33,6 +33,44 @@ interface PatientRecord {
 
 const FOUNDER_PIN = (process.env.NEXT_PUBLIC_FOUNDER_PIN || "124485");
 
+
+function useCleanLogoSrc(src = "/swasthya-saathi-logo.png") {
+  const [cleanSrc, setCleanSrc] = React.useState<string>(src);
+  React.useEffect(() => {
+    let active = true;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || 256;
+        canvas.height = img.naturalHeight || 256;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = data.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] < 58 && d[i + 1] < 58 && d[i + 2] < 68) {
+            d[i] = 255;
+            d[i + 1] = 255;
+            d[i + 2] = 255;
+          }
+        }
+        ctx.putImageData(data, 0, 0);
+        if (active) setCleanSrc(canvas.toDataURL("image/png"));
+      } catch {
+        // fallback to original src
+      }
+    };
+    img.src = src;
+    return () => {
+      active = false;
+    };
+  }, [src]);
+  return cleanSrc;
+}
+
 export default function SwasthyaSaathiApp() {
   const [portalStage, setPortalStage] = React.useState<"welcome" | "auth" | "portal">("welcome");
   const [role, setRole] = useState<RoleMode>("patient");
@@ -70,6 +108,7 @@ const [adminTab, setAdminTab] = useState<"fulfillment" | "reports" | "audit">("f
 const [fulfillmentFilter, setFulfillmentFilter] = useState<"all" | "pending" | "printed" | "delivered">("all");
 const [adminSearch, setAdminSearch] = useState("");
 const [allPatients, setAllPatients] = useState<any[]>([]);
+  const appLogoSrc = useCleanLogoSrc("/swasthya-saathi-logo.png");
 
   const printQrLabelSheet = async (onlyPending: boolean) => {
     const list = onlyPending
@@ -409,7 +448,7 @@ return (
         <section className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-xl w-full rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center space-y-6 shadow-2xl">
             <img
-              src="/swasthya-saathi-logo.png"
+              src={appLogoSrc}
               alt="Swasthya Saathi"
               className="w-24 h-24 mx-auto rounded-2xl p-2 shadow-md bg-[#064e3b] bg-white object-contain"
             />
@@ -465,7 +504,7 @@ return (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <img
-                  src="/swasthya-saathi-logo.png"
+                  src={appLogoSrc}
                   alt="Swasthya Saathi"
                   className="w-10 h-10 rounded-xl p-1 bg-[#064e3b] bg-white object-contain"
                 />
@@ -629,7 +668,7 @@ return (
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
-              src="/swasthya-saathi-logo.png"
+              src={appLogoSrc}
               alt="Swasthya Saathi"
               className="h-11 w-44 rounded-xl px-2.5 py-1 bg-[#064e3b] bg-white object-contain"
               onError={(e) => {
