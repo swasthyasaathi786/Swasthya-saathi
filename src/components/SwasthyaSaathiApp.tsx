@@ -107,7 +107,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
           </div>
           <div class="band-meta">
             <div class="band-top">
-              <span class="band-logo-wrap"><img class="logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
+              <img class="logo" src="${logoUrl}" alt="Swasthya Saathi" />
               <span class="band-title">Swasthyasaathi smart band</span>
             </div>
             <div class="name">${pt.full_name}</div>
@@ -122,7 +122,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
         (pt: any) => `
         <div class="id-card">
           <div class="card-header">
-            <span class="card-logo-wrap"><img class="card-logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
+            <img class="card-logo" src="${logoUrl}" alt="Swasthya Saathi" />
             <span>SWASTHYA SAATHI HEALTH CARD</span>
           </div>
           <div class="card-body">
@@ -145,7 +145,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   <title>Swasthya Saathi — Printable QR Wristband & Card Sheet</title>
   <style>
     @page { size: A4; margin: 10mm; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; margin: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     h2 { font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; color: #065f46; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
     .band-grid { display: flex; flex-wrap: wrap; gap: 6mm; }
     .band-label { width: 48mm; height: 21mm; border: 1px dashed #64748b; border-radius: 3mm; display: flex; align-items: center; gap: 1.8mm; padding: 1.2mm 1.8mm; box-sizing: border-box; break-inside: avoid; background: #fff; }
@@ -154,16 +154,14 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .scan-sub { font-size: 4.1px; font-weight: 700; color: #334155; text-align: center; line-height: 1.1; margin-top: 0.5mm; letter-spacing: 0.01em; }
     .band-meta { min-width: 0; flex: 1; }
     .band-top { display: flex; align-items: center; gap: 1.2mm; margin-bottom: 1mm; }
-    .band-logo-wrap { display: inline-flex; align-items: center; justify-content: center; width: 4.2mm; height: 4.2mm; background: #ffffff; border: 0.25mm solid #cbd5e1; border-radius: 0.8mm; flex-shrink: 0; }
-    .band-logo-wrap img.logo { width: 3.4mm; height: 3.4mm; object-fit: contain; display: block; }
+    .band-top img.logo { width: 4.6mm; height: 4.6mm; object-fit: cover; border-radius: 1mm; mix-blend-mode: multiply; flex-shrink: 0; }
     .band-title { font-size: 4.3px; font-weight: 700; color: #059669; letter-spacing: 0.005em; line-height: 1.15; }
     .name { font-size: 8.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; }
     .id { font-size: 7px; font-family: monospace; font-weight: 700; color: #334155; margin-top: 0.6mm; }
     .card-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 4mm; }
     .id-card { width: 85.6mm; height: 54mm; border: 1px solid #0f172a; border-radius: 4mm; overflow: hidden; box-sizing: border-box; break-inside: avoid; background: #fff; }
     .card-header { background: #064e3b; color: #fff; font-size: 8px; font-weight: 700; padding: 2mm 3mm; display: flex; align-items: center; gap: 2mm; letter-spacing: 0.04em; }
-    .card-logo-wrap { display: inline-flex; align-items: center; justify-content: center; width: 5.5mm; height: 5.5mm; background: #ffffff; border-radius: 1mm; flex-shrink: 0; }
-    .card-logo-wrap img.card-logo { width: 4.5mm; height: 4.5mm; object-fit: contain; display: block; }
+    .card-header img.card-logo { width: 5.5mm; height: 5.5mm; object-fit: cover; border-radius: 1.2mm; mix-blend-mode: screen; flex-shrink: 0; }
     .card-body { display: flex; align-items: center; gap: 3.5mm; padding: 3mm 3.5mm; }
     .card-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .card-qr-col img.card-qr { width: 30mm; height: 30mm; display: block; }
