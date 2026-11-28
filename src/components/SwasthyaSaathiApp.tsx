@@ -108,6 +108,7 @@ const [adminTab, setAdminTab] = useState<"fulfillment" | "reports" | "audit">("f
 const [fulfillmentFilter, setFulfillmentFilter] = useState<"all" | "pending" | "printed" | "delivered">("all");
 const [adminSearch, setAdminSearch] = useState("");
 const [allPatients, setAllPatients] = useState<any[]>([]);
+  const [qrScanPrompt, setQrScanPrompt] = useState<boolean>(false);
   const appLogoSrc = useCleanLogoSrc("/swasthya-saathi-logo.png");
 
   const printQrLabelSheet = async (onlyPending: boolean) => {
@@ -287,6 +288,7 @@ const [allReports, setAllReports] = useState<any[]>([]);
     const scannedId = params.get("id");
     if (scannedId) {
       setCardId(scannedId);
+      setQrScanPrompt(true);
       lookupPatient(scannedId);
     } else {
       lookupPatient("SS-DODA-124485");
@@ -475,6 +477,7 @@ return (
                 type="button"
                 onClick={() => {
                   setRole("patient");
+                setQrScanPrompt(false);
                   setPortalStage("portal");
                 }}
                 className="w-full rounded-2xl border border-slate-700 bg-slate-950 hover:bg-slate-800 px-5 py-3.5 text-sm font-semibold text-emerald-300 transition"
@@ -551,6 +554,7 @@ return (
                   e.preventDefault();
                   await lookupPatient(cardId);
                   setRole("patient");
+                setQrScanPrompt(false);
                   setPortalStage("portal");
                 }}
                 className="space-y-3"
@@ -603,6 +607,7 @@ return (
                   setCardId(generatedId);
                   setSelfRegMode(false);
                   setRole("patient");
+                setQrScanPrompt(false);
                   setPortalStage("portal");
                   setStatusMessage("Registered " + generatedId + " and queued kit (" + kitType + ").");
                   await lookupPatient(generatedId);
