@@ -107,7 +107,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
           </div>
           <div class="band-meta">
             <div class="band-top">
-              <img class="logo" src="${logoUrl}" alt="Swasthya Saathi" />
+              <span class="band-logo-badge"><img class="logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
               <span class="band-title">Swasthyasaathi smart band</span>
             </div>
             <div class="name">${pt.full_name}</div>
@@ -154,7 +154,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .scan-sub { font-size: 4.1px; font-weight: 700; color: #334155; text-align: center; line-height: 1.1; margin-top: 0.5mm; letter-spacing: 0.01em; }
     .band-meta { min-width: 0; flex: 1; }
     .band-top { display: flex; align-items: center; gap: 1.2mm; margin-bottom: 1mm; }
-    .band-top img.logo { width: 4.8mm; height: 4.8mm; object-fit: cover; border-radius: 1mm; mix-blend-mode: lighten; flex-shrink: 0; }
+    .band-logo-badge { display: inline-flex; align-items: center; justify-content: center; width: 5.2mm; height: 5.2mm; background: #0f172a; border-radius: 1mm; overflow: hidden; flex-shrink: 0; }
+    .band-logo-badge img.logo { width: 4.6mm; height: 4.6mm; object-fit: cover; mix-blend-mode: lighten; display: block; }
     .band-title { font-size: 4.3px; font-weight: 700; color: #059669; letter-spacing: 0.005em; line-height: 1.15; }
     .name { font-size: 8.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; }
     .id { font-size: 7px; font-family: monospace; font-weight: 700; color: #334155; margin-top: 0.6mm; }
@@ -380,7 +381,7 @@ return (
             <img
               src="/swasthya-saathi-logo.png"
               alt="Swasthya Saathi"
-              className="w-24 h-24 mx-auto rounded-2xl bg-white p-2 object-contain shadow-md"
+              className="w-24 h-24 mx-auto rounded-2xl bg-slate-950 p-2 object-cover mix-blend-lighten shadow-md"
             />
             <div className="space-y-2">
               <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">
@@ -436,7 +437,7 @@ return (
                 <img
                   src="/swasthya-saathi-logo.png"
                   alt="Swasthya Saathi"
-                  className="w-10 h-10 rounded-xl bg-white p-1 object-contain"
+                  className="w-10 h-10 rounded-xl bg-slate-950 p-1 object-cover mix-blend-lighten"
                 />
                 <div>
                   <div className="text-xs text-emerald-400 font-semibold">Interface 2 • Account Portal</div>
@@ -764,7 +765,7 @@ return (
                 <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 flex flex-col items-center justify-center text-center space-y-3">
                   {qrDataUrl ? (
                     <>
-                      <img src={qrDataUrl} alt="Patient QR" className="w-44 h-44 rounded-lg bg-white p-2" />
+                      <img src={qrDataUrl} alt="Patient QR" className="w-44 h-44 rounded-lg bg-slate-950 p-2 mix-blend-lighten" />
                       <div className="font-mono text-xs text-emerald-400 font-bold">{mintedId}</div>
                       <a
                         href={qrDataUrl}
