@@ -500,6 +500,7 @@ return (
                   full_name: fullName.trim(),
                   age: age ? parseInt(age, 10) : null,
                   blood_group: bloodGroup,
+                  emergency_contact: emergencyContact.trim(),
                   allergies: allergies.trim() || "None reported",
                   chronic_conditions: conditions.trim() || "None reported",
                   kit_type: kitType,
