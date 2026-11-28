@@ -101,11 +101,14 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
       .map(
         (pt: any) => `
         <div class="band-label">
-          <img class="qr" src="${pt.qrImg}" alt="${pt.card_id}" />
+          <div class="band-qr-col">
+            <img class="qr" src="${pt.qrImg}" alt="${pt.card_id}" />
+            <div class="scan-sub">SCAN FOR HEALTH PROFILE</div>
+          </div>
           <div class="band-meta">
             <div class="band-top">
-              <img class="logo" src="${logoUrl}" alt="Swasthya Saathi" />
-              <span class="band-title">SWASTHYA SAATHI SMART BAND</span>
+              <span class="band-logo-wrap"><img class="logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
+              <span class="band-title">Swasthyasaathi smart band</span>
             </div>
             <div class="name">${pt.full_name}</div>
             <div class="id">${pt.card_id}</div>
@@ -119,11 +122,14 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
         (pt: any) => `
         <div class="id-card">
           <div class="card-header">
-            <img class="card-logo" src="${logoUrl}" alt="Swasthya Saathi" />
+            <span class="card-logo-wrap"><img class="card-logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
             <span>SWASTHYA SAATHI HEALTH CARD</span>
           </div>
           <div class="card-body">
-            <img class="card-qr" src="${pt.qrImg}" alt="${pt.card_id}" />
+            <div class="card-qr-col">
+              <img class="card-qr" src="${pt.qrImg}" alt="${pt.card_id}" />
+              <div class="card-scan-sub">SCAN FOR HEALTH PROFILE</div>
+            </div>
             <div class="card-info">
               <div class="c-name">${pt.full_name}</div>
               <div class="c-id">${pt.card_id}</div>
@@ -142,20 +148,26 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; margin: 0; }
     h2 { font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; color: #065f46; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
     .band-grid { display: flex; flex-wrap: wrap; gap: 6mm; }
-    .band-label { width: 48mm; height: 21mm; border: 1px dashed #64748b; border-radius: 3mm; display: flex; align-items: center; gap: 2mm; padding: 1.5mm 2mm; box-sizing: border-box; break-inside: avoid; background: #fff; }
-    .band-label img.qr { width: 16mm; height: 16mm; flex-shrink: 0; }
-    .band-meta { overflow: hidden; flex: 1; }
-    .band-top { display: flex; align-items: center; gap: 1.2mm; margin-bottom: 0.8mm; }
-    .band-top img.logo { width: 3.6mm; height: 3.6mm; object-fit: contain; }
-    .band-title { font-size: 5.5px; font-weight: 800; color: #059669; letter-spacing: 0.03em; white-space: nowrap; }
+    .band-label { width: 48mm; height: 21mm; border: 1px dashed #64748b; border-radius: 3mm; display: flex; align-items: center; gap: 1.8mm; padding: 1.2mm 1.8mm; box-sizing: border-box; break-inside: avoid; background: #fff; }
+    .band-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 15.5mm; }
+    .band-qr-col img.qr { width: 14.2mm; height: 14.2mm; display: block; }
+    .scan-sub { font-size: 4.1px; font-weight: 700; color: #334155; text-align: center; line-height: 1.1; margin-top: 0.5mm; letter-spacing: 0.01em; }
+    .band-meta { min-width: 0; flex: 1; }
+    .band-top { display: flex; align-items: center; gap: 1.2mm; margin-bottom: 1mm; }
+    .band-logo-wrap { display: inline-flex; align-items: center; justify-content: center; width: 4.2mm; height: 4.2mm; background: #ffffff; border: 0.25mm solid #cbd5e1; border-radius: 0.8mm; flex-shrink: 0; }
+    .band-logo-wrap img.logo { width: 3.4mm; height: 3.4mm; object-fit: contain; display: block; }
+    .band-title { font-size: 4.3px; font-weight: 700; color: #059669; letter-spacing: 0.005em; line-height: 1.15; }
     .name { font-size: 8.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; }
-    .id { font-size: 7px; font-family: monospace; font-weight: 700; color: #334155; margin-top: 0.5mm; }
+    .id { font-size: 7px; font-family: monospace; font-weight: 700; color: #334155; margin-top: 0.6mm; }
     .card-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 4mm; }
     .id-card { width: 85.6mm; height: 54mm; border: 1px solid #0f172a; border-radius: 4mm; overflow: hidden; box-sizing: border-box; break-inside: avoid; background: #fff; }
     .card-header { background: #064e3b; color: #fff; font-size: 8px; font-weight: 700; padding: 2mm 3mm; display: flex; align-items: center; gap: 2mm; letter-spacing: 0.04em; }
-    .card-header img.card-logo { width: 4.5mm; height: 4.5mm; object-fit: contain; background: #fff; border-radius: 1mm; padding: 0.4mm; }
-    .card-body { display: flex; align-items: center; gap: 3.5mm; padding: 3.5mm; }
-    .card-body img.card-qr { width: 32mm; height: 32mm; flex-shrink: 0; }
+    .card-logo-wrap { display: inline-flex; align-items: center; justify-content: center; width: 5.5mm; height: 5.5mm; background: #ffffff; border-radius: 1mm; flex-shrink: 0; }
+    .card-logo-wrap img.card-logo { width: 4.5mm; height: 4.5mm; object-fit: contain; display: block; }
+    .card-body { display: flex; align-items: center; gap: 3.5mm; padding: 3mm 3.5mm; }
+    .card-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .card-qr-col img.card-qr { width: 30mm; height: 30mm; display: block; }
+    .card-scan-sub { font-size: 6.5px; font-weight: 700; color: #334155; margin-top: 1mm; letter-spacing: 0.03em; text-align: center; }
     .c-name { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 2mm; }
     .c-id { font-family: monospace; font-size: 10.5px; font-weight: 700; color: #059669; }
     @media print { .no-print { display: none; } }
@@ -166,7 +178,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     <strong>Ready to Print:</strong> Print on A4 sticker paper (100% scale, no fit-to-page) for 21×48 mm smart band stickers and CR80 health cards.
     <button onclick="window.print()" style="margin-left:10px;padding:4px 10px;background:#059669;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print Now</button>
   </div>
-  <h2>1. Swasthya Saathi Smart Band Stickers (21 mm × 48 mm)</h2>
+  <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
   <div class="band-grid">${wristbandHtml}</div>
   <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
   <div class="card-grid">${cardHtml}</div>
