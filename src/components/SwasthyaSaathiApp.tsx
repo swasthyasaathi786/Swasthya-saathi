@@ -107,7 +107,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
           </div>
           <div class="band-meta">
             <div class="band-top">
-              <span class="band-logo-badge"><img class="logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
+              <img class="logo" src="${logoUrl}" alt="Swasthya Saathi" />
               <span class="band-title">Swasthyasaathi smart band</span>
             </div>
             <div class="name">${pt.full_name}</div>
@@ -148,21 +148,20 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     h2 { font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; color: #065f46; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
     .band-grid { display: flex; flex-wrap: wrap; gap: 6mm; }
-    .band-label { width: 48mm; height: 21mm; border: 1px dashed #64748b; border-radius: 3mm; display: flex; align-items: center; gap: 1.8mm; padding: 1.2mm 1.8mm; box-sizing: border-box; break-inside: avoid; background: #fff; }
-    .band-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 15.5mm; }
-    .band-qr-col img.qr { width: 14.2mm; height: 14.2mm; display: block; }
-    .scan-sub { font-size: 4.1px; font-weight: 700; color: #334155; text-align: center; line-height: 1.1; margin-top: 0.5mm; letter-spacing: 0.01em; }
+    .band-label { width: 48mm; height: 21mm; border: 1px dashed #64748b; border-radius: 3mm; display: flex; align-items: center; gap: 1.5mm; padding: 1.2mm 1.5mm; box-sizing: border-box; break-inside: avoid; background: #fff; }
+    .band-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 15mm; }
+    .band-qr-col img.qr { width: 13.8mm; height: 13.8mm; display: block; }
+    .scan-sub { font-size: 4px; font-weight: 700; color: #334155; text-align: center; line-height: 1.1; margin-top: 0.4mm; letter-spacing: 0.01em; }
     .band-meta { min-width: 0; flex: 1; }
-    .band-top { display: flex; align-items: center; gap: 1.2mm; margin-bottom: 1mm; }
-    .band-logo-badge { display: inline-flex; align-items: center; justify-content: center; width: 5.2mm; height: 5.2mm; background: #0f172a; border-radius: 1mm; overflow: hidden; flex-shrink: 0; }
-    .band-logo-badge img.logo { width: 4.6mm; height: 4.6mm; object-fit: cover; mix-blend-mode: lighten; display: block; }
-    .band-title { font-size: 4.3px; font-weight: 700; color: #059669; letter-spacing: 0.005em; line-height: 1.15; }
+    .band-top { display: flex; align-items: center; gap: 1mm; margin-bottom: 0.8mm; }
+    .band-top img.logo { width: 4.5mm; height: 4.5mm; object-fit: contain; border-radius: 0.8mm; background: #064e3b; mix-blend-mode: lighten; padding: 0.3mm; flex-shrink: 0; }
+    .band-title { font-size: 4px; font-weight: 700; color: #059669; letter-spacing: 0.005em; line-height: 1.15; }
     .name { font-size: 8.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; }
     .id { font-size: 7px; font-family: monospace; font-weight: 700; color: #334155; margin-top: 0.6mm; }
     .card-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 4mm; }
     .id-card { width: 85.6mm; height: 54mm; border: 1px solid #0f172a; border-radius: 4mm; overflow: hidden; box-sizing: border-box; break-inside: avoid; background: #fff; }
     .card-header { background: #064e3b; color: #fff; font-size: 8px; font-weight: 700; padding: 2mm 3mm; display: flex; align-items: center; gap: 2mm; letter-spacing: 0.04em; }
-    .card-header img.card-logo { width: 5.5mm; height: 5.5mm; object-fit: cover; border-radius: 1.2mm; mix-blend-mode: lighten; flex-shrink: 0; }
+    .card-header img.card-logo { width: 5.5mm; height: 5.5mm; object-fit: contain; border-radius: 1.2mm; background: #064e3b; mix-blend-mode: lighten; flex-shrink: 0; }
     .card-body { display: flex; align-items: center; gap: 3.5mm; padding: 3mm 3.5mm; }
     .card-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .card-qr-col img.card-qr { width: 30mm; height: 30mm; display: block; }
@@ -381,7 +380,7 @@ return (
             <img
               src="/swasthya-saathi-logo.png"
               alt="Swasthya Saathi"
-              className="w-24 h-24 mx-auto rounded-2xl bg-slate-950 p-2 object-cover mix-blend-lighten shadow-md"
+              className="w-24 h-24 mx-auto rounded-2xl p-2 shadow-md bg-[#064e3b] mix-blend-lighten object-contain"
             />
             <div className="space-y-2">
               <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">
@@ -437,7 +436,7 @@ return (
                 <img
                   src="/swasthya-saathi-logo.png"
                   alt="Swasthya Saathi"
-                  className="w-10 h-10 rounded-xl bg-slate-950 p-1 object-cover mix-blend-lighten"
+                  className="w-10 h-10 rounded-xl p-1 bg-[#064e3b] mix-blend-lighten object-contain"
                 />
                 <div>
                   <div className="text-xs text-emerald-400 font-semibold">Interface 2 • Account Portal</div>
@@ -601,7 +600,7 @@ return (
             <img
               src="/swasthya-saathi-logo.png"
               alt="Swasthya Saathi"
-              className="h-11 w-44 rounded-xl object-contain bg-white px-2.5 py-1"
+              className="h-11 w-44 rounded-xl px-2.5 py-1 bg-[#064e3b] mix-blend-lighten object-contain"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = "none";
               }}
