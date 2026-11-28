@@ -34,6 +34,7 @@ interface PatientRecord {
 const FOUNDER_PIN = (process.env.NEXT_PUBLIC_FOUNDER_PIN || "124485");
 
 export default function SwasthyaSaathiApp() {
+  const [portalStage, setPortalStage] = React.useState<"welcome" | "auth" | "portal">("welcome");
   const [role, setRole] = useState<RoleMode>("patient");
   const [cardId, setCardId] = useState("SS-DODA-124485");
   const [patient, setPatient] = useState<PatientRecord | null>(null);
@@ -258,7 +259,227 @@ React.useEffect(() => {
 
 return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="border-b border-slate-800 bg-slate-900/90 px-4 py-3">
+      {portalStage === "welcome" && (
+        <section className="flex-1 flex items-center justify-center p-6">
+          <div className="max-w-xl w-full rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center space-y-6 shadow-2xl">
+            <img
+              src="/swasthya-saathi-logo.png"
+              alt="Swasthya Saathi"
+              className="w-24 h-24 mx-auto rounded-2xl bg-white p-2 object-contain shadow-md"
+            />
+            <div className="space-y-2">
+              <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">
+                Interface 1 • Welcome Portal
+              </span>
+              <h1 className="text-2xl md:text-3xl font-bold text-white">
+                Welcome to Swasthya Saathi
+              </h1>
+              <p className="text-sm md:text-base text-slate-300">
+                An Accessible Healthcare to Everyone
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setPortalStage("auth")}
+                className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3.5 text-sm font-semibold text-white transition"
+              >
+                Register &amp; Log In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRole("patient");
+                  setPortalStage("portal");
+                }}
+                className="w-full rounded-2xl border border-slate-700 bg-slate-950 hover:bg-slate-800 px-5 py-3.5 text-sm font-semibold text-emerald-300 transition"
+              >
+                Scan / Lookup QR ID
+              </button>
+            </div>
+            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-center gap-4 text-xs text-slate-400">
+              <button
+                type="button"
+                onClick={() => {
+                  setRole("founder");
+                  setPortalStage("portal");
+                }}
+                className="text-amber-300 hover:underline"
+              >
+                Founder / Admin Console
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {portalStage === "auth" && (
+        <section className="flex-1 flex items-center justify-center p-4 md:p-6">
+          <div className="max-w-lg w-full rounded-3xl border border-slate-800 bg-slate-900 p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/swasthya-saathi-logo.png"
+                  alt="Swasthya Saathi"
+                  className="w-10 h-10 rounded-xl bg-white p-1 object-contain"
+                />
+                <div>
+                  <div className="text-xs text-emerald-400 font-semibold">Interface 2 • Account Portal</div>
+                  <h2 className="text-lg font-bold text-white">Register &amp; Log In</h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPortalStage("welcome")}
+                className="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+              >
+                ← Welcome
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+              <button
+                type="button"
+                onClick={() => setSelfRegMode(false)}
+                className={!selfRegMode ? "py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold" : "py-2 rounded-lg text-slate-400 text-xs font-semibold"}
+              >
+                Log In (Patient ID)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelfRegMode(true)}
+                className={selfRegMode ? "py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold" : "py-2 rounded-lg text-slate-400 text-xs font-semibold"}
+              >
+                New Patient Register
+              </button>
+            </div>
+
+            {statusMessage && (
+              <div className="rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-300">
+                {statusMessage}
+              </div>
+            )}
+
+            {!selfRegMode ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await lookupPatient(cardId);
+                  setRole("patient");
+                  setPortalStage("portal");
+                }}
+                className="space-y-3"
+              >
+                <label className="block text-xs text-slate-400">
+                  Enter Your Swasthya Saathi Patient ID
+                </label>
+                <input
+                  type="text"
+                  value={cardId}
+                  onChange={(e) => setCardId(e.target.value)}
+                  placeholder="e.g., SS-DODA-798331"
+                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white uppercase"
+                />
+                <button
+                  type="submit"
+                  disabled={loadingRecord}
+                  className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-semibold text-white"
+                >
+                  {loadingRecord ? "Logging in..." : "Log In & Open Health Portal →"}
+                </button>
+              </form>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!fullName.trim() || !emergencyContact.trim()) {
+                    setStatusMessage("Please enter Full Name and Emergency Contact.");
+                    return;
+                  }
+                  const randomNum = Math.floor(100000 + Math.random() * 900000);
+                  const generatedId = "SS-DODA-" + randomNum;
+                  const { error } = await supabase.from("patients").insert({
+                    card_id: generatedId,
+                    full_name: fullName.trim(),
+                    age: age ? parseInt(age, 10) : null,
+                    blood_group: bloodGroup,
+                    emergency_contact: emergencyContact.trim(),
+                    allergies: allergies.trim() || "None reported",
+                    chronic_conditions: conditions.trim() || "None reported",
+                    kit_type: kitType,
+                    fulfillment_status: "pending",
+                    phone: phone.trim() || null,
+                    locality: locality.trim() || null
+                  });
+                  if (error) {
+                    setStatusMessage("Registration failed: " + error.message);
+                    return;
+                  }
+                  setCardId(generatedId);
+                  setSelfRegMode(false);
+                  setRole("patient");
+                  setPortalStage("portal");
+                  setStatusMessage("Registered " + generatedId + " and queued kit (" + kitType + ").");
+                  await lookupPatient(generatedId);
+                  await loadAdminConsoleData();
+                }}
+                className="space-y-2.5 text-xs"
+              >
+                <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full Name *" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                  <input type="text" value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)} placeholder="Blood Group (e.g., O+)" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone Number" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                  <input type="text" value={locality} onChange={(e) => setLocality(e.target.value)} placeholder="Locality (e.g., Doda)" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                </div>
+                <input type="text" value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} placeholder="Emergency Contact *" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <input type="text" value={allergies} onChange={(e) => setAllergies(e.target.value)} placeholder="Allergies (optional)" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <input type="text" value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Chronic Conditions (optional)" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-slate-400">Kit Type:</span>
+                  {(["card", "wristband", "both"] as const).map((k) => (
+                    <button key={k} type="button" onClick={() => setKitType(k)} className={kitType === k ? "px-2.5 py-1 rounded-lg bg-emerald-600 text-white capitalize" : "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 capitalize"}>
+                      {k}
+                    </button>
+                  ))}
+                </div>
+                <button type="submit" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 font-semibold text-white">
+                  Register &amp; Open Health Portal →
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
+      )}
+
+      {portalStage === "portal" && (
+        <>
+          <div className="bg-slate-950 border-b border-slate-800 px-4 py-2">
+            <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPortalStage("welcome")}
+                  className="px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300 hover:bg-slate-900"
+                >
+                  ← Interface 1: Welcome
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPortalStage("auth")}
+                  className="px-2.5 py-1 rounded-lg border border-slate-800 text-emerald-300 hover:bg-slate-900"
+                >
+                  Interface 2: Register / Log In
+                </button>
+              </div>
+              <span className="text-slate-400">
+                Interface 3: QR Scan Portal (Patient Access • Role-Based • Emergency Glass-Break)
+              </span>
+            </div>
+          </div>
+          <header className="border-b border-slate-800 bg-slate-900/90 px-4 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
@@ -895,6 +1116,8 @@ return (
   </section>
 )}
 </main>
+        </>
+      )}
     </div>
   );
 }
