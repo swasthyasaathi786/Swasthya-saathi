@@ -485,6 +485,125 @@ return (
                     {loadingRecord ? "Loading..." : "Lookup"}
                   </button>
                 </div>
+          {selfRegMode && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!fullName.trim() || !emergencyContact.trim()) {
+                  setStatusMessage("Please enter Full Name and Emergency Contact.");
+                  return;
+                }
+                const randomNum = Math.floor(100000 + Math.random() * 900000);
+                const generatedId = "SS-DODA-" + randomNum;
+                const { error } = await supabase.from("patients").insert({
+                  card_id: generatedId,
+                  full_name: fullName.trim(),
+                  age: age ? parseInt(age, 10) : null,
+                  blood_group: bloodGroup,
+                  allergies: allergies.trim() || "None reported",
+                  chronic_conditions: conditions.trim() || "None reported",
+                  kit_type: kitType,
+                  fulfillment_status: "pending",
+                  phone: phone.trim() || null,
+                  locality: locality.trim() || null
+                });
+                if (error) {
+                  setStatusMessage("Registration failed: " + error.message);
+                  return;
+                }
+                setCardId(generatedId);
+                setSelfRegMode(false);
+                setStatusMessage("Registered " + generatedId + " and queued kit (" + kitType + ").");
+                lookupPatient(generatedId);
+                await loadAdminConsoleData();
+              }}
+              className="mt-3 rounded-xl border border-emerald-700/60 bg-slate-950 p-4 space-y-2.5 text-xs"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-emerald-300">New Patient Self-Registration</span>
+                <span className="text-[11px] text-slate-400">Saves to Patients Table</span>
+              </div>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Full Name *"
+                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                  placeholder="Age"
+                  className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+                />
+                <input
+                  type="text"
+                  value={bloodGroup}
+                  onChange={(e) => setBloodGroup(e.target.value)}
+                  placeholder="Blood Group (e.g., O+)"
+                  className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone Number"
+                  className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+                />
+                <input
+                  type="text"
+                  value={locality}
+                  onChange={(e) => setLocality(e.target.value)}
+                  placeholder="Locality (e.g., Doda, Beoli)"
+                  className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+                />
+              </div>
+              <input
+                type="text"
+                value={emergencyContact}
+                onChange={(e) => setEmergencyContact(e.target.value)}
+                placeholder="Emergency Contact *"
+                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+              />
+              <input
+                type="text"
+                value={allergies}
+                onChange={(e) => setAllergies(e.target.value)}
+                placeholder="Allergies (optional)"
+                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+              />
+              <input
+                type="text"
+                value={conditions}
+                onChange={(e) => setConditions(e.target.value)}
+                placeholder="Chronic Conditions (optional)"
+                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"
+              />
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-slate-400">Kit Type:</span>
+                {(["card", "wristband", "both"] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setKitType(k)}
+                    className={kitType === k ? "px-2.5 py-1 rounded-lg bg-emerald-600 text-white capitalize" : "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 capitalize"}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2 font-semibold text-white"
+              >
+                Register &amp; Generate Patient ID
+              </button>
+            </form>
+          )}
 
                 {patient ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-xs">
