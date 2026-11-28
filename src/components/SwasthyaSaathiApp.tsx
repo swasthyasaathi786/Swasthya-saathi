@@ -154,14 +154,14 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .scan-sub { font-size: 4.1px; font-weight: 700; color: #334155; text-align: center; line-height: 1.1; margin-top: 0.5mm; letter-spacing: 0.01em; }
     .band-meta { min-width: 0; flex: 1; }
     .band-top { display: flex; align-items: center; gap: 1.2mm; margin-bottom: 1mm; }
-    .band-top img.logo { width: 4.6mm; height: 4.6mm; object-fit: cover; border-radius: 1mm; mix-blend-mode: multiply; flex-shrink: 0; }
+    .band-top img.logo { width: 4.8mm; height: 4.8mm; object-fit: cover; border-radius: 1mm; mix-blend-mode: lighten; flex-shrink: 0; }
     .band-title { font-size: 4.3px; font-weight: 700; color: #059669; letter-spacing: 0.005em; line-height: 1.15; }
     .name { font-size: 8.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f172a; }
     .id { font-size: 7px; font-family: monospace; font-weight: 700; color: #334155; margin-top: 0.6mm; }
     .card-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 4mm; }
     .id-card { width: 85.6mm; height: 54mm; border: 1px solid #0f172a; border-radius: 4mm; overflow: hidden; box-sizing: border-box; break-inside: avoid; background: #fff; }
     .card-header { background: #064e3b; color: #fff; font-size: 8px; font-weight: 700; padding: 2mm 3mm; display: flex; align-items: center; gap: 2mm; letter-spacing: 0.04em; }
-    .card-header img.card-logo { width: 5.5mm; height: 5.5mm; object-fit: cover; border-radius: 1.2mm; mix-blend-mode: screen; flex-shrink: 0; }
+    .card-header img.card-logo { width: 5.5mm; height: 5.5mm; object-fit: cover; border-radius: 1.2mm; mix-blend-mode: lighten; flex-shrink: 0; }
     .card-body { display: flex; align-items: center; gap: 3.5mm; padding: 3mm 3.5mm; }
     .card-qr-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .card-qr-col img.card-qr { width: 30mm; height: 30mm; display: block; }
