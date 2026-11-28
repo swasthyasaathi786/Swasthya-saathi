@@ -58,6 +58,19 @@ export default function SwasthyaSaathiApp() {
   const [emergencyContact, setEmergencyContact] = useState("");
   const [mintedId, setMintedId] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState("");
+const [kitType, setKitType] = useState<"card" | "wristband" | "both">("both");
+const [phone, setPhone] = useState("");
+const [locality, setLocality] = useState("");
+const [selfRegMode, setSelfRegMode] = useState(false);
+const [reports, setReports] = useState<any[]>([]);
+const [loadingReports, setLoadingReports] = useState(false);
+const [verifierName, setVerifierName] = useState("GMC Doda Clinician");
+const [adminTab, setAdminTab] = useState<"fulfillment" | "reports" | "audit">("fulfillment");
+const [fulfillmentFilter, setFulfillmentFilter] = useState<"all" | "pending" | "printed" | "delivered">("all");
+const [adminSearch, setAdminSearch] = useState("");
+const [allPatients, setAllPatients] = useState<any[]>([]);
+const [auditLogs, setAuditLogs] = useState<any[]>([]);
+const [allReports, setAllReports] = useState<any[]>([]);
 
   async function lookupPatient(targetId: string) {
     const cleanId = targetId.trim().toUpperCase();
@@ -104,11 +117,23 @@ export default function SwasthyaSaathiApp() {
       .from("medical-vault")
       .upload(safeName, file, { upsert: false });
     setUploading(false);
-    setStatusMessage(
-      error
-        ? "Upload failed: " + error.message
-        : "Uploaded " + file.name + " to medical-vault/" + safeName
-    );
+    if (error) {
+      setStatusMessage("Upload failed: " + error.message);
+    } else {
+      (async () => {
+    const targetCard = (cardId || "RECORD").trim().toUpperCase();
+    const { data: pub } = supabase.storage.from("medical-vault").getPublicUrl(safeName);
+    await supabase.from("patient_reports").insert({
+      card_id: targetCard,
+      file_name: file.name,
+      storage_path: safeName,
+      public_url: pub?.publicUrl || null,
+      verification_status: "self_reported"
+    });
+    await loadPatientReports(targetCard);
+  })();
+  setStatusMessage("Uploaded " + file.name + " to medical-vault/" + safeName);
+    }
   }
 
   async function handleUnlockGlassBreak() {
@@ -144,6 +169,10 @@ export default function SwasthyaSaathiApp() {
       blood_group: bloodGroup,
       allergies: allergies.trim() || "None reported",
       chronic_conditions: conditions.trim() || "None reported",
+      kit_type: kitType,
+      fulfillment_status: "pending",
+      phone: phone.trim() || null,
+      locality: locality.trim() || null,
       medications: medications.trim() || "None reported",
       emergency_contact: emergencyContact.trim(),
     });
@@ -167,7 +196,67 @@ export default function SwasthyaSaathiApp() {
     lookupPatient(newCardId);
   }
 
-  return (
+  async function loadPatientReports(idToLoad: string) {
+  const clean = idToLoad.trim().toUpperCase();
+  if (!clean) return;
+  setLoadingReports(true);
+  const { data } = await supabase
+    .from("patient_reports")
+    .select("*")
+    .eq("card_id", clean)
+    .order("uploaded_at", { ascending: false });
+  setReports(data || []);
+  setLoadingReports(false);
+}
+
+async function toggleReportVerification(reportId: string, nextStatus: "verified" | "self_reported", targetCard?: string) {
+  await supabase
+    .from("patient_reports")
+    .update({
+      verification_status: nextStatus,
+      verified_by: nextStatus === "verified" ? (verifierName.trim() || "Clinician") : null,
+      verified_at: nextStatus === "verified" ? new Date().toISOString() : null
+    })
+    .eq("id", reportId);
+  if (targetCard) await loadPatientReports(targetCard);
+  await loadAdminConsoleData();
+}
+
+async function loadAdminConsoleData() {
+  const [pRes, aRes, rRes] = await Promise.all([
+    supabase.from("patients").select("*").order("created_at", { ascending: false }),
+    supabase.from("emergency_audit_logs").select("*").order("created_at", { ascending: false }).limit(25),
+    supabase.from("patient_reports").select("*").order("uploaded_at", { ascending: false }).limit(50)
+  ]);
+  if (pRes.data) setAllPatients(pRes.data);
+  if (aRes.data) setAuditLogs(aRes.data);
+  if (rRes.data) setAllReports(rRes.data);
+}
+
+async function updateFulfillmentStatus(patientCardId: string, status: "pending" | "printed" | "delivered") {
+  await supabase
+    .from("patients")
+    .update({ fulfillment_status: status })
+    .eq("card_id", patientCardId);
+  await loadAdminConsoleData();
+  if (cardId.trim().toUpperCase() === patientCardId.toUpperCase()) {
+    lookupPatient(patientCardId);
+  }
+}
+
+React.useEffect(() => {
+  if (cardId.trim()) {
+    loadPatientReports(cardId);
+  }
+}, [cardId]);
+
+React.useEffect(() => {
+  if (founderUnlocked) {
+    loadAdminConsoleData();
+  }
+}, [founderUnlocked]);
+
+return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       <header className="border-b border-slate-800 bg-slate-900/90 px-4 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -367,6 +456,13 @@ export default function SwasthyaSaathiApp() {
                   <div className="flex items-center gap-2 text-emerald-400 font-semibold">
                     <HeartPulse className="w-5 h-5" />
                     <span>QR Health Card & Record Lookup</span>
+            <button
+              type="button"
+              onClick={() => setSelfRegMode((v) => !v)}
+              className="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700"
+            >
+              {selfRegMode ? "Back to Patient ID Login" : "New Patient Self-Register"}
+            </button>
                   </div>
                   <QrCode className="w-5 h-5 text-slate-400" />
                 </div>
@@ -480,7 +576,205 @@ export default function SwasthyaSaathiApp() {
             </section>
           </>
         )}
-      </main>
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-4">
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 className="text-base font-semibold text-white">Medical Vault Reports & Clinician Verification</h2>
+      <p className="text-xs text-slate-400">New uploads default to Self-Reported until verified by a clinician.</p>
+    </div>
+    <div className="flex items-center gap-2">
+      <input
+        type="text"
+        value={verifierName}
+        onChange={(e) => setVerifierName(e.target.value)}
+        placeholder="Clinician / Verifier Name"
+        className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white"
+      />
+      <button
+        type="button"
+        onClick={() => loadPatientReports(cardId)}
+        className="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs text-slate-200"
+      >
+        {loadingReports ? "Refreshing..." : "Refresh Reports"}
+      </button>
+    </div>
+  </div>
+
+  {reports.length === 0 ? (
+    <p className="text-xs text-slate-400">No logged reports for {cardId || "this ID"} yet. Upload a report above to log it here.</p>
+  ) : (
+    <div className="space-y-2">
+      {reports.map((rep) => {
+        const isVerified = rep.verification_status === "verified";
+        return (
+          <div key={rep.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs">
+            <div className="space-y-0.5">
+              <div className="font-medium text-white">{rep.file_name}</div>
+              <div className="text-slate-400">ID: {rep.card_id} • Path: {rep.storage_path}</div>
+              {isVerified && (
+                <div className="text-emerald-400">Verified by {rep.verified_by || "Clinician"}</div>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={isVerified ? "px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700" : "px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700"}>
+                {isVerified ? "Clinician Verified" : "Self-Reported"}
+              </span>
+              {rep.public_url && (
+                <a href={rep.public_url} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300 hover:bg-slate-700">
+                  Open
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => toggleReportVerification(rep.id, isVerified ? "self_reported" : "verified", rep.card_id)}
+                className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+              >
+                {isVerified ? "Mark Self-Reported" : "Verify Report"}
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>
+
+{founderUnlocked && (
+  <section className="rounded-2xl border border-amber-500/40 bg-slate-900 p-5 space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 className="text-base font-semibold text-amber-300">Admin Operations Dashboard</h2>
+        <p className="text-xs text-slate-400">Track pending cards & wristbands, report verification, and emergency scans.</p>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setAdminTab("fulfillment")} className={adminTab === "fulfillment" ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-semibold" : "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"}>
+          Cards & Wristbands ({allPatients.length})
+        </button>
+        <button type="button" onClick={() => setAdminTab("reports")} className={adminTab === "reports" ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-semibold" : "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"}>
+          Reports ({allReports.length})
+        </button>
+        <button type="button" onClick={() => setAdminTab("audit")} className={adminTab === "audit" ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-semibold" : "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"}>
+          Emergency Audit ({auditLogs.length})
+        </button>
+      </div>
+    </div>
+
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <div className="text-slate-400">Total Enrolled</div>
+        <div className="text-lg font-bold text-white mt-0.5">{allPatients.length}</div>
+      </div>
+      <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <div className="text-slate-400">Pending Kits</div>
+        <div className="text-lg font-bold text-amber-400 mt-0.5">{allPatients.filter((x) => (x.fulfillment_status || "pending") === "pending").length}</div>
+      </div>
+      <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <div className="text-slate-400">Printed / Ready</div>
+        <div className="text-lg font-bold text-sky-400 mt-0.5">{allPatients.filter((x) => x.fulfillment_status === "printed").length}</div>
+      </div>
+      <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <div className="text-slate-400">Delivered</div>
+        <div className="text-lg font-bold text-emerald-400 mt-0.5">{allPatients.filter((x) => x.fulfillment_status === "delivered").length}</div>
+      </div>
+    </div>
+
+    {adminTab === "fulfillment" && (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-1.5">
+            {(["all", "pending", "printed", "delivered"] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setFulfillmentFilter(st)}
+                className={fulfillmentFilter === st ? "px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs capitalize" : "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs capitalize"}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+          <input
+            type="text"
+            value={adminSearch}
+            onChange={(e) => setAdminSearch(e.target.value)}
+            placeholder="Search ID, name, locality..."
+            className="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white"
+          />
+        </div>
+
+        <div className="space-y-2">
+          {allPatients
+            .filter((pt) => {
+              const st = pt.fulfillment_status || "pending";
+              if (fulfillmentFilter !== "all" && st !== fulfillmentFilter) return false;
+              const q = adminSearch.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                String(pt.card_id || "").toLowerCase().includes(q) ||
+                String(pt.full_name || "").toLowerCase().includes(q) ||
+                String(pt.locality || "").toLowerCase().includes(q)
+              );
+            })
+            .map((pt) => (
+              <div key={pt.card_id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs">
+                <div>
+                  <div className="font-semibold text-white">{pt.full_name} <span className="font-mono text-emerald-400">({pt.card_id})</span></div>
+                  <div className="text-slate-400">Kit: {pt.kit_type || "both"} • Blood: {pt.blood_group || "-"} • Status: {pt.fulfillment_status || "pending"}</div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => { setCardId(pt.card_id); lookupPatient(pt.card_id); }} className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+                    Load
+                  </button>
+                  <button type="button" onClick={() => updateFulfillmentStatus(pt.card_id, "pending")} className="px-2.5 py-1 rounded-lg bg-amber-950 text-amber-300 border border-amber-800">
+                    Pending
+                  </button>
+                  <button type="button" onClick={() => updateFulfillmentStatus(pt.card_id, "printed")} className="px-2.5 py-1 rounded-lg bg-sky-950 text-sky-300 border border-sky-800">
+                    Printed
+                  </button>
+                  <button type="button" onClick={() => updateFulfillmentStatus(pt.card_id, "delivered")} className="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-800">
+                    Delivered
+                  </button>
+                </div>
+              </div>
+            ))}
+        </div>
+      </div>
+    )}
+
+    {adminTab === "reports" && (
+      <div className="space-y-2">
+        {allReports.map((rep) => {
+          const isVerified = rep.verification_status === "verified";
+          return (
+            <div key={rep.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs">
+              <div>
+                <span className="font-mono text-emerald-400">{rep.card_id}</span> — <span className="text-white">{rep.file_name}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleReportVerification(rep.id, isVerified ? "self_reported" : "verified", rep.card_id)}
+                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white"
+              >
+                {isVerified ? "Verified (Set Self-Reported)" : "Self-Reported (Verify)"}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    )}
+
+    {adminTab === "audit" && (
+      <div className="space-y-2">
+        {auditLogs.map((log, idx) => (
+          <div key={log.id || idx} className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-slate-300">
+            <span className="font-mono text-rose-400">{log.card_id}</span> — {log.justification}
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+)}
+</main>
     </div>
   );
 }
