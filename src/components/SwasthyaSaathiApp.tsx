@@ -70,6 +70,107 @@ const [adminTab, setAdminTab] = useState<"fulfillment" | "reports" | "audit">("f
 const [fulfillmentFilter, setFulfillmentFilter] = useState<"all" | "pending" | "printed" | "delivered">("all");
 const [adminSearch, setAdminSearch] = useState("");
 const [allPatients, setAllPatients] = useState<any[]>([]);
+
+  const printQrLabelSheet = async (onlyPending: boolean) => {
+    const list = onlyPending
+      ? allPatients.filter((pt: any) => (pt.fulfillment_status || "pending") === "pending")
+      : allPatients;
+    if (!list || !list.length) {
+      setStatusMessage(onlyPending ? "No pending kits to print." : "No patients found to print.");
+      return;
+    }
+    setStatusMessage("Generating printable A4 QR label & card sheet...");
+    const QRCode = (await import("qrcode")).default;
+    const baseUrl = window.location.origin;
+    const items = await Promise.all(
+      list.map(async (pt: any) => {
+        const scanUrl = `${baseUrl}/?id=${encodeURIComponent(pt.card_id)}`;
+        const qrImg = await QRCode.toDataURL(scanUrl, { width: 220, margin: 1 });
+        return { ...pt, qrImg };
+      })
+    );
+
+    const win = window.open("", "_blank");
+    if (!win) {
+      setStatusMessage("Pop-up blocked — allow pop-ups to open the printable A4 sheet.");
+      return;
+    }
+
+    const wristbandHtml = items
+      .map(
+        (pt: any) => `
+        <div class="band-label">
+          <img src="${pt.qrImg}" alt="${pt.card_id}" />
+          <div class="band-meta">
+            <div class="brand">SWASTHYA SAATHI</div>
+            <div class="name">${pt.full_name}</div>
+            <div class="id">${pt.card_id} • ${pt.blood_group || "N/A"}</div>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    const cardHtml = items
+      .map(
+        (pt: any) => `
+        <div class="id-card">
+          <div class="card-header">
+            <span>SWASTHYA SAATHI</span>
+            <span>EMERGENCY QR</span>
+          </div>
+          <div class="card-body">
+            <img src="${pt.qrImg}" alt="${pt.card_id}" />
+            <div class="card-info">
+              <div class="c-name">${pt.full_name}</div>
+              <div class="c-id">${pt.card_id}</div>
+              <div class="c-sub">Blood: <b>${pt.blood_group || "N/A"}</b> • Age: ${pt.age || "-"}</div>
+              <div class="c-sub">SOS: ${pt.emergency_contact || "-"}</div>
+            </div>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    win.document.write(`<!doctype html>
+<html>
+<head>
+  <title>Swasthya Saathi — Printable QR Wristband & Card Sheet</title>
+  <style>
+    @page { size: A4; margin: 10mm; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; margin: 0; }
+    h2 { font-size: 13px; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; color: #065f46; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+    .band-grid { display: flex; flex-wrap: wrap; gap: 6mm; }
+    .band-label { width: 48mm; height: 21mm; border: 1px dashed #64748b; border-radius: 3mm; display: flex; align-items: center; gap: 2.5mm; padding: 1.5mm 2.5mm; box-sizing: border-box; break-inside: avoid; }
+    .band-label img { width: 17mm; height: 17mm; }
+    .band-meta { overflow: hidden; }
+    .brand { font-size: 6.5px; font-weight: 800; color: #059669; letter-spacing: 0.04em; }
+    .name { font-size: 9px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 25mm; }
+    .id { font-size: 7.5px; font-family: monospace; color: #334155; }
+    .card-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 4mm; }
+    .id-card { width: 85.6mm; height: 54mm; border: 1px solid #0f172a; border-radius: 4mm; overflow: hidden; box-sizing: border-box; break-inside: avoid; }
+    .card-header { background: #064e3b; color: #fff; font-size: 8px; font-weight: 700; padding: 2mm 3mm; display: flex; justify-content: space-between; }
+    .card-body { display: flex; align-items: center; gap: 3mm; padding: 3mm; }
+    .card-body img { width: 32mm; height: 32mm; }
+    .c-name { font-size: 12px; font-weight: 700; margin-bottom: 1mm; }
+    .c-id { font-family: monospace; font-size: 10px; font-weight: 700; color: #059669; margin-bottom: 2mm; }
+    .c-sub { font-size: 9px; color: #1e293b; margin-bottom: 1mm; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#ecfdf5;padding:8px 12px;margin-bottom:8px;border-radius:6px;font-size:12px;">
+    <strong>Ready to Print:</strong> Print on A4 sticker paper (100% scale, no fit-to-page) for 21×48 mm wristband strips and CR80 wallet cards.
+    <button onclick="window.print()" style="margin-left:10px;padding:4px 10px;background:#059669;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print Now</button>
+  </div>
+  <h2>1. Wristband QR Stickers (21 mm × 48 mm — Fits 1-Inch Silicone Bands)</h2>
+  <div class="band-grid">${wristbandHtml}</div>
+  <h2>2. Wallet Health Cards (Standard CR80 Size — 85.6 mm × 54 mm)</h2>
+  <div class="card-grid">${cardHtml}</div>
+</body>
+</html>`);
+    win.document.close();
+  };
+
 const [auditLogs, setAuditLogs] = useState<any[]>([]);
 const [allReports, setAllReports] = useState<any[]>([]);
 
@@ -985,6 +1086,22 @@ return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 className="text-base font-semibold text-amber-300">Admin Operations Dashboard</h2>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      <button
+                        type="button"
+                        onClick={() => printQrLabelSheet(true)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                      >
+                        Print Pending QR Wristbands &amp; Cards (A4)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => printQrLabelSheet(false)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs"
+                      >
+                        Print All Patients Sheet
+                      </button>
+                    </div>
         <p className="text-xs text-slate-400">Track pending cards & wristbands, report verification, and emergency scans.</p>
       </div>
       <div className="flex gap-2">
