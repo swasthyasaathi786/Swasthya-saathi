@@ -752,15 +752,26 @@ return (
       )}
 
         {null}
-        {/* Upper-Right Three-Dot Menu */}
-        <div className="fixed top-4 right-4 z-40">
+        {/* Upper-Left Navigation Menu */}
+        <div className="fixed top-4 left-4 z-40">
           <button
             type="button"
             aria-label="Open menu"
             onClick={() => setMenuOpen((prev) => !prev)}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/95 text-lg font-bold text-slate-100 shadow-lg hover:border-emerald-400 hover:text-emerald-300"
           >
-            &#8942;
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              className="h-5 w-5"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
           </button>
 
           {menuOpen && (
