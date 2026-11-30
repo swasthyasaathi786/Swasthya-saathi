@@ -543,9 +543,7 @@ return (
               className="w-24 h-24 mx-auto rounded-2xl p-2 shadow-md bg-[#064e3b] bg-white object-contain"
             />
             <div className="space-y-2">
-              <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">
-                WELCOME PORTAL
-              </span>
+              
               <h1 className="text-2xl md:text-3xl font-bold text-white">
                 Welcome to Swasthya Saathi
               </h1>
