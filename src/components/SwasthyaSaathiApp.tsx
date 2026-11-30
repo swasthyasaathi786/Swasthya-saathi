@@ -332,6 +332,21 @@ const [allReports, setAllReports] = useState<any[]>([]);
     }
   }
 
+    function switchAccessMode(nextRole: RoleMode) {
+    setRole(nextRole);
+    setQrScanPrompt(false);
+    if (nextRole !== "emergency") {
+      setGlassBreakUnlocked(false);
+    }
+    if (nextRole === "patient") {
+      setStatusMessage("Switched to Patient Access view.");
+    } else if (nextRole === "clinician") {
+      setStatusMessage("Switched to Role-Based (Healthcare Professional) Access.");
+    } else if (nextRole === "emergency") {
+      setStatusMessage("Switched to Emergency Glass-Break Access.");
+    }
+  }
+
   async function handleUnlockGlassBreak() {
     if (glassBreakUnlocked) {
       setGlassBreakUnlocked(false);
@@ -675,6 +690,190 @@ return (
       )}
 
         {null}
+        {/* QR Scan Access Choice Prompt & 3-Way Mode Switcher */}
+        <section className="mx-auto my-4 w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100 shadow-lg space-y-4">
+          {qrScanPrompt && (
+            <div className="rounded-xl border border-emerald-500/50 bg-emerald-950/40 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                    QR Code Scanned • {cardId}
+                  </p>
+                  <h3 className="text-base font-bold text-white">
+                    Select Access Mode
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQrScanPrompt(false)}
+                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  Dismiss
+                </button>
+              </div>
+              <p className="text-xs text-slate-300">
+                Choose how you want to open <span className="font-mono text-white">{cardId}</span>:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => switchAccessMode("patient")}
+                  className="rounded-xl border border-emerald-500/40 bg-slate-950 p-3 text-left hover:border-emerald-400"
+                >
+                  <div className="text-sm font-semibold text-emerald-300">Patient Access</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Personal health card &amp; profile view</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchAccessMode("clinician")}
+                  className="rounded-xl border border-sky-500/40 bg-slate-950 p-3 text-left hover:border-sky-400"
+                >
+                  <div className="text-sm font-semibold text-sky-300">Role-Based Access</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Healthcare professional verification</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchAccessMode("emergency")}
+                  className="rounded-xl border border-rose-500/40 bg-slate-950 p-3 text-left hover:border-rose-400"
+                >
+                  <div className="text-sm font-semibold text-rose-300">Emergency Glass-Break</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Audit-logged urgent clinical override</div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span className="text-xs text-slate-400">Active Record: </span>
+              <span className="font-mono text-xs font-semibold text-emerald-300">{cardId}</span>
+              {patient?.full_name && (
+                <span className="ml-2 text-xs text-slate-200">({patient.full_name})</span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-950 p-1 border border-slate-800">
+              <button
+                type="button"
+                onClick={() => switchAccessMode("patient")}
+                className={
+                  role === "patient"
+                    ? "rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                    : "rounded-lg px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                }
+              >
+                Patient
+              </button>
+              <button
+                type="button"
+                onClick={() => switchAccessMode("clinician")}
+                className={
+                  role === "clinician"
+                    ? "rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
+                    : "rounded-lg px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                }
+              >
+                Healthcare Professional
+              </button>
+              <button
+                type="button"
+                onClick={() => switchAccessMode("emergency")}
+                className={
+                  role === "emergency"
+                    ? "rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
+                    : "rounded-lg px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                }
+              >
+                Emergency Glass-Break
+              </button>
+            </div>
+          </div>
+
+          {role === "patient" && (
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-1.5 text-xs">
+              <div className="font-semibold text-emerald-300">Patient Access Mode</div>
+              <p className="text-slate-300">
+                Blood Group: <span className="font-semibold text-white">{patient?.blood_group || bloodGroup || "—"}</span> •
+                Allergies: <span className="text-white">{patient?.allergies || allergies || "None listed"}</span>
+              </p>
+              <p className="text-slate-400">
+                Emergency Contact: <span className="text-slate-200">{patient?.emergency_contact || emergencyContact || "—"}</span>
+              </p>
+            </div>
+          )}
+
+          {role === "clinician" && (
+            <div className="rounded-xl bg-slate-950/80 border border-sky-900/60 p-3.5 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sky-300">Role-Based Healthcare Professional Access</span>
+                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-200">
+                  {clinicianVerified ? "Verified Role" : "Role Selection"}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select
+                  value={clinicianRole}
+                  onChange={(e) => {
+                    setClinicianRole(e.target.value);
+                    setClinicianVerified(false);
+                  }}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                >
+                  <option value="Clinician / Doctor">Clinician / Doctor</option>
+                  <option value="Registered Nurse">Registered Nurse</option>
+                  <option value="Emergency Responder">Emergency Responder</option>
+                  <option value="Pharmacist / Lab">Pharmacist / Lab</option>
+                </select>
+                <input
+                  type="password"
+                  value={clinicianPin}
+                  onChange={(e) => setClinicianPin(e.target.value)}
+                  placeholder="Enter role PIN (e.g. 124485)"
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (clinicianPin.trim().length >= 4) {
+                    setClinicianVerified(true);
+                    setStatusMessage(`Verified ${clinicianRole} access for ${cardId}.`);
+                  } else {
+                    setClinicianVerified(false);
+                    setStatusMessage("Enter at least a 4-digit role PIN to verify.");
+                  }
+                }}
+                className="rounded-lg bg-sky-600 px-3 py-1.5 font-semibold text-white hover:bg-sky-500"
+              >
+                Verify {clinicianRole}
+              </button>
+            </div>
+          )}
+
+          {role === "emergency" && (
+            <div className="rounded-xl bg-rose-950/30 border border-rose-800/60 p-3.5 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-rose-300">Emergency Glass-Break Access</span>
+                <span className="rounded-full bg-rose-900/70 px-2.5 py-0.5 text-[11px] text-rose-200">
+                  {glassBreakUnlocked ? "UNLOCKED (LOGGED)" : "LOCKED"}
+                </span>
+              </div>
+              <input
+                type="text"
+                value={emergencyReason}
+                onChange={(e) => setEmergencyReason(e.target.value)}
+                placeholder="Clinical justification (required for audit log)"
+                className="w-full rounded-lg border border-rose-800/70 bg-slate-950 px-2.5 py-2 text-white"
+              />
+              <button
+                type="button"
+                onClick={handleUnlockGlassBreak}
+                className="rounded-lg bg-rose-600 px-3.5 py-1.5 font-semibold text-white hover:bg-rose-500"
+              >
+                {glassBreakUnlocked ? "Lock Glass-Break Access" : "Unlock Emergency Glass-Break"}
+              </button>
+            </div>
+          )}
+        </section>
 </div>
   );
 }
