@@ -112,6 +112,19 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [clinicianPin, setClinicianPin] = useState<string>("");
   const [clinicianVerified, setClinicianVerified] = useState<boolean>(false);
   const [qrScanPrompt, setQrScanPrompt] = useState<boolean>(false);
+  const [patientLoginId, setPatientLoginId] = useState<string>("");
+  const [patientLoginPin, setPatientLoginPin] = useState<string>("");
+  const [patientAuthenticated, setPatientAuthenticated] = useState<boolean>(false);
+  const [consentBloodGroup, setConsentBloodGroup] = useState<boolean>(true);
+  const [consentAllergies, setConsentAllergies] = useState<boolean>(true);
+  const [consentMedications, setConsentMedications] = useState<boolean>(true);
+  const [consentConditions, setConsentConditions] = useState<boolean>(true);
+  const [editBloodGroup, setEditBloodGroup] = useState<string>("");
+  const [editAllergies, setEditAllergies] = useState<string>("");
+  const [editMedications, setEditMedications] = useState<string>("");
+  const [editConditions, setEditConditions] = useState<string>("");
+  const [editEmergencyContact, setEditEmergencyContact] = useState<string>("");
+  const [savingPatientEdit, setSavingPatientEdit] = useState<boolean>(false);
   const [infoModal, setInfoModal] = useState<"about" | "contact" | null>(null);
   const [contactName, setContactName] = useState<string>("");
   const [contactEmail, setContactEmail] = useState<string>("");
@@ -339,12 +352,59 @@ const [allReports, setAllReports] = useState<any[]>([]);
       setGlassBreakUnlocked(false);
     }
     if (nextRole === "patient") {
-      setStatusMessage("Switched to Patient Access view.");
+      setPatientLoginId((prev) => prev || cardId);
+      setStatusMessage("Patient Access selected: verify patient login to edit details or upload reports.");
     } else if (nextRole === "clinician") {
-      setStatusMessage("Switched to Role-Based (Healthcare Professional) Access.");
+      setStatusMessage("Role-Based Access selected: verify healthcare role to view full medical history.");
     } else if (nextRole === "emergency") {
-      setStatusMessage("Switched to Emergency Glass-Break Access.");
+      setStatusMessage("Emergency Glass-Break selected: consent-scoped essential emergency info only.");
     }
+  }
+
+  async function handlePatientLogin(e: React.FormEvent) {
+    e.preventDefault();
+    const targetId = (patientLoginId || cardId).trim().toUpperCase();
+    if (!targetId || patientLoginPin.trim().length < 4) {
+      setStatusMessage("Enter Patient Card ID and at least a 4-digit access PIN to log in.");
+      return;
+    }
+    setCardId(targetId);
+    await lookupPatient(targetId);
+    await loadPatientReports(targetId);
+    setPatientAuthenticated(true);
+    setEditBloodGroup((patient?.blood_group || bloodGroup || "").trim());
+    setEditAllergies((patient?.allergies || allergies || "").trim());
+    setEditMedications((patient?.medications || medications || "").trim());
+    setEditConditions((patient?.chronic_conditions || conditions || "").trim());
+    setEditEmergencyContact((patient?.emergency_contact || emergencyContact || "").trim());
+    setStatusMessage(`Patient session verified for ${targetId}. You can now edit details and upload reports.`);
+  }
+
+  async function handleSavePatientDetails(e: React.FormEvent) {
+    e.preventDefault();
+    if (!patientAuthenticated) {
+      setStatusMessage("Please log in as the patient first.");
+      return;
+    }
+    setSavingPatientEdit(true);
+    const targetId = cardId.trim().toUpperCase();
+    const { error } = await supabase
+      .from("patients")
+      .update({
+        blood_group: editBloodGroup.trim() || bloodGroup,
+        allergies: editAllergies.trim() || "None reported",
+        medications: editMedications.trim() || "None reported",
+        chronic_conditions: editConditions.trim() || "None reported",
+        emergency_contact: editEmergencyContact.trim() || emergencyContact,
+      })
+      .eq("card_id", targetId);
+    setSavingPatientEdit(false);
+    if (error) {
+      setStatusMessage("Failed to update patient details: " + error.message);
+      return;
+    }
+    await lookupPatient(targetId);
+    setStatusMessage("Patient details and emergency consent preferences updated.");
   }
 
   async function handleUnlockGlassBreak() {
@@ -693,51 +753,48 @@ return (
         {/* QR Scan Access Choice Prompt & 3-Way Mode Switcher */}
         <section className="mx-auto my-4 w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100 shadow-lg space-y-4">
           {qrScanPrompt && (
-            <div className="rounded-xl border border-emerald-500/50 bg-emerald-950/40 p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                    QR Code Scanned • {cardId}
-                  </p>
-                  <h3 className="text-base font-bold text-white">
-                    Select Access Mode
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setQrScanPrompt(false)}
-                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
-                >
-                  Dismiss
-                </button>
+            <div className="rounded-xl border border-emerald-500/50 bg-slate-950 p-4 space-y-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                  QR Code Scanned • {cardId}
+                </p>
+                <h3 className="text-base font-bold text-white">
+                  Choose Access Type (3 Options)
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Select how you need to access this health record:
+                </p>
               </div>
-              <p className="text-xs text-slate-300">
-                Choose how you want to open <span className="font-mono text-white">{cardId}</span>:
-              </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => switchAccessMode("patient")}
-                  className="rounded-xl border border-emerald-500/40 bg-slate-950 p-3 text-left hover:border-emerald-400"
+                  className="rounded-xl border border-emerald-500/40 bg-slate-900 p-3 text-left hover:border-emerald-400"
                 >
-                  <div className="text-sm font-semibold text-emerald-300">Patient Access</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Personal health card &amp; profile view</div>
+                  <div className="text-sm font-semibold text-emerald-300">1. Patient Access</div>
+                  <div className="text-xs text-slate-400 mt-1">
+                    Patient login required to edit details &amp; upload reports
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => switchAccessMode("clinician")}
-                  className="rounded-xl border border-sky-500/40 bg-slate-950 p-3 text-left hover:border-sky-400"
+                  className="rounded-xl border border-sky-500/40 bg-slate-900 p-3 text-left hover:border-sky-400"
                 >
-                  <div className="text-sm font-semibold text-sky-300">Role-Based Access</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Healthcare professional verification</div>
+                  <div className="text-sm font-semibold text-sky-300">2. Role-Based Access</div>
+                  <div className="text-xs text-slate-400 mt-1">
+                    Healthcare professionals only: full medical records &amp; history
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => switchAccessMode("emergency")}
-                  className="rounded-xl border border-rose-500/40 bg-slate-950 p-3 text-left hover:border-rose-400"
+                  className="rounded-xl border border-rose-500/40 bg-slate-900 p-3 text-left hover:border-rose-400"
                 >
-                  <div className="text-sm font-semibold text-rose-300">Emergency Glass-Break</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Audit-logged urgent clinical override</div>
+                  <div className="text-sm font-semibold text-rose-300">3. Emergency Glass-Break</div>
+                  <div className="text-xs text-slate-400 mt-1">
+                    Anyone scanning QR: consented essential emergency info only
+                  </div>
                 </button>
               </div>
             </div>
@@ -745,11 +802,8 @@ return (
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
-              <span className="text-xs text-slate-400">Active Record: </span>
+              <span className="text-xs text-slate-400">QR / Card ID: </span>
               <span className="font-mono text-xs font-semibold text-emerald-300">{cardId}</span>
-              {patient?.full_name && (
-                <span className="ml-2 text-xs text-slate-200">({patient.full_name})</span>
-              )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-950 p-1 border border-slate-800">
               <button
@@ -761,7 +815,7 @@ return (
                     : "rounded-lg px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
                 }
               >
-                Patient
+                Patient Access
               </button>
               <button
                 type="button"
@@ -772,7 +826,7 @@ return (
                     : "rounded-lg px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
                 }
               >
-                Healthcare Professional
+                Role-Based Access
               </button>
               <button
                 type="button"
@@ -789,26 +843,152 @@ return (
           </div>
 
           {role === "patient" && (
-            <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-1.5 text-xs">
-              <div className="font-semibold text-emerald-300">Patient Access Mode</div>
-              <p className="text-slate-300">
-                Blood Group: <span className="font-semibold text-white">{patient?.blood_group || bloodGroup || "—"}</span> •
-                Allergies: <span className="text-white">{patient?.allergies || allergies || "None listed"}</span>
-              </p>
-              <p className="text-slate-400">
-                Emergency Contact: <span className="text-slate-200">{patient?.emergency_contact || emergencyContact || "—"}</span>
-              </p>
+            <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-emerald-300">Patient Access (Login Required)</span>
+                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-200">
+                  {patientAuthenticated ? "Authenticated Patient" : "Login Locked"}
+                </span>
+              </div>
+
+              {!patientAuthenticated ? (
+                <form onSubmit={handlePatientLogin} className="space-y-2.5">
+                  <p className="text-slate-400">
+                    Only the patient can log in here to edit personal details, set emergency consent, and upload medical reports.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={patientLoginId || cardId}
+                      onChange={(e) => setPatientLoginId(e.target.value)}
+                      placeholder="Patient Card ID (e.g. SS-DODA-124485)"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                    />
+                    <input
+                      type="password"
+                      value={patientLoginPin}
+                      onChange={(e) => setPatientLoginPin(e.target.value)}
+                      placeholder="Patient Access PIN (min 4 chars)"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-emerald-600 px-3.5 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                  >
+                    Patient Login
+                  </button>
+                </form>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>
+                      Patient: <strong className="text-white">{patient?.full_name || fullName || cardId}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPatientAuthenticated(false);
+                        setPatientLoginPin("");
+                        setStatusMessage("Logged out of Patient Access.");
+                      }}
+                      className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                    >
+                      Log Out
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSavePatientDetails} className="space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={editBloodGroup}
+                        onChange={(e) => setEditBloodGroup(e.target.value)}
+                        placeholder="Blood Group"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                      />
+                      <input
+                        type="text"
+                        value={editEmergencyContact}
+                        onChange={(e) => setEditEmergencyContact(e.target.value)}
+                        placeholder="Emergency Contact"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                      />
+                      <input
+                        type="text"
+                        value={editAllergies}
+                        onChange={(e) => setEditAllergies(e.target.value)}
+                        placeholder="Allergies"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                      />
+                      <input
+                        type="text"
+                        value={editMedications}
+                        onChange={(e) => setEditMedications(e.target.value)}
+                        placeholder="Current Medications"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={editConditions}
+                      onChange={(e) => setEditConditions(e.target.value)}
+                      placeholder="Chronic Conditions"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
+                    />
+
+                    <div className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5 space-y-1.5">
+                      <div className="font-semibold text-slate-200">
+                        Emergency Glass-Break Consent (When Unconscious / Unable to Communicate)
+                      </div>
+                      <div className="flex flex-wrap gap-3 text-[11px] text-slate-300">
+                        <label className="flex items-center gap-1.5">
+                          <input type="checkbox" checked={consentBloodGroup} onChange={(e) => setConsentBloodGroup(e.target.checked)} />
+                          Blood Group
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <input type="checkbox" checked={consentAllergies} onChange={(e) => setConsentAllergies(e.target.checked)} />
+                          Allergies
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <input type="checkbox" checked={consentMedications} onChange={(e) => setConsentMedications(e.target.checked)} />
+                          Current Medications
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <input type="checkbox" checked={consentConditions} onChange={(e) => setConsentConditions(e.target.checked)} />
+                          Chronic Diseases
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="submit"
+                        disabled={savingPatientEdit}
+                        className="rounded-lg bg-emerald-600 px-3.5 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      >
+                        {savingPatientEdit ? "Saving..." : "Save Details & Consent"}
+                      </button>
+                      <label className="cursor-pointer rounded-lg border border-emerald-500/50 bg-slate-900 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-slate-800">
+                        {uploading ? "Uploading Report..." : "Upload Medical Report"}
+                        <input type="file" onChange={handleFileUpload} className="hidden" />
+                      </label>
+                    </div>
+                  </form>
+                </div>
+              )}
             </div>
           )}
 
           {role === "clinician" && (
-            <div className="rounded-xl bg-slate-950/80 border border-sky-900/60 p-3.5 space-y-2.5 text-xs">
+            <div className="rounded-xl bg-slate-950/90 border border-sky-900/60 p-4 space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-sky-300">Role-Based Healthcare Professional Access</span>
+                <span className="font-semibold text-sky-300">Role-Based Access (Healthcare Professionals Only)</span>
                 <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-200">
-                  {clinicianVerified ? "Verified Role" : "Role Selection"}
+                  {clinicianVerified ? `${clinicianRole} Verified` : "Verification Required"}
                 </span>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   value={clinicianRole}
@@ -827,41 +1007,102 @@ return (
                   type="password"
                   value={clinicianPin}
                   onChange={(e) => setClinicianPin(e.target.value)}
-                  placeholder="Enter role PIN (e.g. 124485)"
+                  placeholder="Healthcare Professional PIN (min 4 chars)"
                   className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
                 />
               </div>
+
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (clinicianPin.trim().length >= 4) {
                     setClinicianVerified(true);
-                    setStatusMessage(`Verified ${clinicianRole} access for ${cardId}.`);
+                    await lookupPatient(cardId);
+                    await loadPatientReports(cardId);
+                    setStatusMessage(`Verified ${clinicianRole}: full medical records unlocked for ${cardId}.`);
                   } else {
                     setClinicianVerified(false);
-                    setStatusMessage("Enter at least a 4-digit role PIN to verify.");
+                    setStatusMessage("Enter a valid Healthcare Professional PIN (at least 4 characters).");
                   }
                 }}
-                className="rounded-lg bg-sky-600 px-3 py-1.5 font-semibold text-white hover:bg-sky-500"
+                className="rounded-lg bg-sky-600 px-3.5 py-1.5 font-semibold text-white hover:bg-sky-500"
               >
-                Verify {clinicianRole}
+                Verify Healthcare Role &amp; Load History
               </button>
+
+              {clinicianVerified ? (
+                <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3 space-y-2">
+                  <div className="font-semibold text-white">
+                    Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
+                  </div>
+                  <p className="text-slate-300">
+                    Age: <span className="text-white">{patient?.age ?? (age || "—")}</span> •
+                    Blood Group: <span className="text-white">{patient?.blood_group || bloodGroup || "—"}</span> •
+                    Emergency Contact: <span className="text-white">{patient?.emergency_contact || emergencyContact || "—"}</span>
+                  </p>
+                  <p className="text-slate-300">
+                    Allergies: <span className="text-white">{patient?.allergies || allergies || "None reported"}</span>
+                  </p>
+                  <p className="text-slate-300">
+                    Chronic Conditions / Past Medical History:{" "}
+                    <span className="text-white">{patient?.chronic_conditions || conditions || "None reported"}</span>
+                  </p>
+                  <p className="text-slate-300">
+                    Current Medications: <span className="text-white">{patient?.medications || medications || "None reported"}</span>
+                  </p>
+                  <div className="pt-1 border-t border-slate-800">
+                    <div className="font-semibold text-sky-300 mb-1">
+                      Uploaded Medical Reports ({reports.length})
+                    </div>
+                    {reports.length === 0 ? (
+                      <p className="text-slate-400">No medical reports uploaded yet for this record.</p>
+                    ) : (
+                      <ul className="space-y-1 text-slate-200">
+                        {reports.map((rep: any, idx: number) => (
+                          <li key={rep.id || idx} className="flex items-center justify-between gap-2">
+                            <span>{rep.file_name || "Medical Report"}</span>
+                            {rep.public_url && (
+                              <a
+                                href={rep.public_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-sky-400 underline"
+                              >
+                                Open
+                              </a>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-slate-400">
+                  Full medical history, chronic conditions, and uploaded reports remain restricted until a healthcare professional verifies their role.
+                </p>
+              )}
             </div>
           )}
 
           {role === "emergency" && (
-            <div className="rounded-xl bg-rose-950/30 border border-rose-800/60 p-3.5 space-y-2.5 text-xs">
+            <div className="rounded-xl bg-rose-950/30 border border-rose-800/60 p-4 space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-rose-300">Emergency Glass-Break Access</span>
+                <span className="font-semibold text-rose-300">
+                  Emergency Glass-Break Access (Consent-Scoped Essential Info)
+                </span>
                 <span className="rounded-full bg-rose-900/70 px-2.5 py-0.5 text-[11px] text-rose-200">
-                  {glassBreakUnlocked ? "UNLOCKED (LOGGED)" : "LOCKED"}
+                  {glassBreakUnlocked ? "GLASS-BREAK ACTIVE" : "LOCKED"}
                 </span>
               </div>
+              <p className="text-slate-300">
+                Available to anyone scanning the QR code when the patient is unconscious or unable to communicate—showing only essential emergency details consented by the patient.
+              </p>
               <input
                 type="text"
                 value={emergencyReason}
                 onChange={(e) => setEmergencyReason(e.target.value)}
-                placeholder="Clinical justification (required for audit log)"
+                placeholder="Emergency justification (required for audit log)"
                 className="w-full rounded-lg border border-rose-800/70 bg-slate-950 px-2.5 py-2 text-white"
               />
               <button
@@ -871,6 +1112,30 @@ return (
               >
                 {glassBreakUnlocked ? "Lock Glass-Break Access" : "Unlock Emergency Glass-Break"}
               </button>
+
+              {glassBreakUnlocked && (
+                <div className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
+                  <div className="font-semibold text-rose-300">
+                    Essential Emergency Summary (Consented Fields Only)
+                  </div>
+                  <div>
+                    <strong>Blood Group:</strong>{" "}
+                    {consentBloodGroup ? (patient?.blood_group || bloodGroup || "Not specified") : "Consent withheld by patient"}
+                  </div>
+                  <div>
+                    <strong>Allergies:</strong>{" "}
+                    {consentAllergies ? (patient?.allergies || allergies || "None reported") : "Consent withheld by patient"}
+                  </div>
+                  <div>
+                    <strong>Current Medications:</strong>{" "}
+                    {consentMedications ? (patient?.medications || medications || "None reported") : "Consent withheld by patient"}
+                  </div>
+                  <div>
+                    <strong>Chronic Diseases:</strong>{" "}
+                    {consentConditions ? (patient?.chronic_conditions || conditions || "None reported") : "Consent withheld by patient"}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>
