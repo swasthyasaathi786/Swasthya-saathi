@@ -71,6 +71,8 @@ function useCleanLogoSrc(src = "/swasthya-saathi-logo.png") {
   return cleanSrc;
 }
 
+type ProvenanceTag = "Professionally Verified" | "Document Supported" | "Self-Reported";
+
 export default function SwasthyaSaathiApp() {
   const [portalStage, setPortalStage] = React.useState<"welcome" | "auth" | "portal">("welcome");
   const [role, setRole] = useState<RoleMode>("patient");
@@ -128,6 +130,9 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [infoModal, setInfoModal] = useState<"about" | "contact" | null>(null);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [founderDashboardOpen, setFounderDashboardOpen] = useState<boolean>(false);
+  const [clinicianDashboardOpen, setClinicianDashboardOpen] = useState<boolean>(false);
+  const [reportProvenance, setReportProvenance] = useState<Record<string, { tag: ProvenanceTag; by: string; at: string }>>({});
+  const [recordProvenance, setRecordProvenance] = useState<Record<string, { tag: ProvenanceTag; by: string; at: string }>>({});
   const [contactTopic, setContactTopic] = useState<"Question" | "Doubt" | "Feedback" | "Query">("Question");
   const [sendingContact, setSendingContact] = useState<boolean>(false);
   const [contactError, setContactError] = useState<string>("");
@@ -831,6 +836,17 @@ return (
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
+                  setClinicianDashboardOpen(true);
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-sky-300 hover:bg-slate-800"
+              >
+                <span>Clinician Dashboard</span>
+                <span className="text-[10px] text-sky-400">VERIFY</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
                   setFounderUnlocked(false);
                   setPinInput("");
                   setFounderDashboardOpen(true);
@@ -843,6 +859,154 @@ return (
             </div>
           )}
         </div>
+
+        {/* Dedicated Healthcare Professional / Clinician Dashboard */}
+        {clinicianDashboardOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 overflow-y-auto">
+            <div className="w-full max-w-3xl rounded-2xl border border-sky-700/70 bg-slate-950 p-4 sm:p-5 text-slate-100 shadow-2xl space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <div>
+                  <h3 className="text-base font-bold text-sky-300">
+                    Healthcare Professional / Clinician Dashboard
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Verify patient records and tag reports or clinical history as Professionally Verified, Document Supported, or Self-Reported.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setClinicianDashboardOpen(false)}
+                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <input
+                  type="text"
+                  value={cardId}
+                  onChange={(e) => setCardId(e.target.value.toUpperCase())}
+                  placeholder="Patient Card / QR ID (e.g. SS-DODA-124485)"
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white font-mono"
+                />
+                <input
+                  type="text"
+                  value={verifierName}
+                  onChange={(e) => setVerifierName(e.target.value)}
+                  placeholder="Clinician / Verifier Name"
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+                />
+                <select
+                  value={clinicianRole}
+                  onChange={(e) => setClinicianRole(e.target.value)}
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+                >
+                  <option value="Clinician / Doctor">Clinician / Doctor</option>
+                  <option value="Registered Nurse">Registered Nurse</option>
+                  <option value="Emergency / Trauma Officer">Emergency / Trauma Officer</option>
+                </select>
+              </div>
+
+              <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs">
+                <div className="font-semibold text-sky-300">
+                  Clinical History Provenance Tagging ({patient?.full_name || fullName || cardId || "Patient"})
+                </div>
+                {(["Allergies", "Chronic Conditions", "Current Medications"] as const).map((field) => {
+                  const currentTag = recordProvenance[field]?.tag || "Self-Reported";
+                  return (
+                    <div
+                      key={field}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2"
+                    >
+                      <div>
+                        <span className="font-semibold text-slate-200">{field}</span>
+                        <span className="ml-2 rounded bg-slate-800 px-2 py-0.5 text-[10px] text-emerald-300">
+                          {currentTag}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {(["Professionally Verified", "Document Supported", "Self-Reported"] as const).map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => {
+                              const actor = `${verifierName || "Clinician"} (${clinicianRole})`;
+                              const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                              setRecordProvenance((prev) => ({
+                                ...prev,
+                                [field]: { tag, by: actor, at: stamp },
+                              }));
+                              setStatusMessage(`${field} marked as ${tag}.`);
+                            }}
+                            className={
+                              currentTag === tag
+                                ? "rounded bg-sky-600 px-2 py-1 text-[10px] font-semibold text-white"
+                                : "rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] text-slate-300 hover:bg-slate-800"
+                            }
+                          >
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs">
+                <div className="font-semibold text-sky-300">
+                  Uploaded Reports Verification ({reports.length})
+                </div>
+                {reports.length === 0 ? (
+                  <p className="text-slate-400">No reports loaded for the current card ID yet.</p>
+                ) : (
+                  reports.map((rep: any, idx: number) => {
+                    const key = String(rep.id ?? idx);
+                    const currentTag = reportProvenance[key]?.tag || "Document Supported";
+                    return (
+                      <div
+                        key={key}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2"
+                      >
+                        <div>
+                          <span className="font-medium text-white">{rep.file_name || "Medical Report"}</span>
+                          <span className="ml-2 rounded bg-slate-800 px-2 py-0.5 text-[10px] text-emerald-300">
+                            {currentTag}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(["Professionally Verified", "Document Supported", "Self-Reported"] as const).map((tag) => (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() => {
+                                const actor = `${verifierName || "Clinician"} (${clinicianRole})`;
+                                const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                                setReportProvenance((prev) => ({
+                                  ...prev,
+                                  [key]: { tag, by: actor, at: stamp },
+                                }));
+                                setStatusMessage(`Report marked as ${tag}.`);
+                              }}
+                              className={
+                                currentTag === tag
+                                  ? "rounded bg-sky-600 px-2 py-1 text-[10px] font-semibold text-white"
+                                  : "rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] text-slate-300 hover:bg-slate-800"
+                              }
+                            >
+                              {tag}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Dedicated PIN-Gated Founder Dashboard */}
         {founderDashboardOpen && (
