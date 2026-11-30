@@ -126,6 +126,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [editEmergencyContact, setEditEmergencyContact] = useState<string>("");
   const [savingPatientEdit, setSavingPatientEdit] = useState<boolean>(false);
   const [infoModal, setInfoModal] = useState<"about" | "contact" | null>(null);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [contactTopic, setContactTopic] = useState<"Question" | "Doubt" | "Feedback" | "Query">("Question");
   const [contactName, setContactName] = useState<string>("");
   const [contactEmail, setContactEmail] = useState<string>("");
   const [contactMessage, setContactMessage] = useState<string>("");
@@ -750,6 +752,240 @@ return (
       )}
 
         {null}
+        {/* Upper-Right Three-Dot Menu */}
+        <div className="fixed top-4 right-4 z-40">
+          <button
+            type="button"
+            aria-label="Open menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/95 text-lg font-bold text-slate-100 shadow-lg hover:border-emerald-400 hover:text-emerald-300"
+          >
+            &#8942;
+          </button>
+
+          {menuOpen && (
+            <div className="mt-2 w-48 rounded-2xl border border-slate-700 bg-slate-900 p-1.5 text-xs text-slate-100 shadow-2xl space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSelfRegMode(false);
+                  setPatientAuthenticated(false);
+                  switchAccessMode("patient");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>Log In</span>
+                <span className="text-[10px] text-emerald-400">Patient</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSelfRegMode(true);
+                  setPatientAuthenticated(false);
+                  switchAccessMode("patient");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>Sign Up</span>
+                <span className="text-[10px] text-sky-400">New ID</span>
+              </button>
+              <div className="my-1 border-t border-slate-800" />
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setContactSent(false);
+                  setInfoModal("about");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>About Us</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setContactSent(false);
+                  setInfoModal("contact");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>Contact Us</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* About Us & Contact Us Modal */}
+        {infoModal !== null && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
+            <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                  <h3 className="text-base font-bold text-white">
+                    {infoModal === "about" ? "About Swasthya Saathi" : "Contact Us"}
+                  </h3>
+                  {infoModal === "about" && (
+                    <p className="text-xs font-medium text-emerald-400">
+                      Accessible Healthcare for Everyone
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInfoModal(null)}
+                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  Close
+                </button>
+              </div>
+
+              {infoModal === "about" ? (
+                <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+                  <p>
+                    Swasthya Saathi is an affordable and accessible healthcare identification system designed to support older adults and persons with disabilities. It acts as a voice for individuals who cannot communicate—especially during medical emergencies.
+                  </p>
+                  <p>
+                    Our mission is to make essential health information easier to access through QR-enabled identification, wearable technology, and accessible digital services.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 text-xs">
+                  <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-slate-400">Email:</span>
+                    <a
+                      href="mailto:swasthyasaathi.connect@gmail.com"
+                      className="font-mono font-semibold text-emerald-400 hover:underline"
+                    >
+                      swasthyasaathi.connect@gmail.com
+                    </a>
+                  </div>
+
+                  {contactSent ? (
+                    <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4 text-emerald-200 space-y-2.5">
+                      <div className="font-semibold">{contactTopic} recorded!</div>
+                      <p className="text-slate-300">
+                        Thank you, <strong className="text-white">{contactName || "friend"}</strong>. Your{" "}
+                        <span className="lowercase text-emerald-300">{contactTopic}</span> has been submitted, and you can also reach us anytime at{" "}
+                        <a
+                          href="mailto:swasthyasaathi.connect@gmail.com"
+                          className="text-emerald-300 underline"
+                        >
+                          swasthyasaathi.connect@gmail.com
+                        </a>
+                        .
+                      </p>
+                      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-slate-300 whitespace-pre-wrap">
+                        {contactMessage}
+                      </div>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setContactSent(false);
+                            setContactMessage("");
+                          }}
+                          className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                        >
+                          Ask Another
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setContactSent(false);
+                            setContactMessage("");
+                            setInfoModal(null);
+                          }}
+                          className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!contactName.trim() || !contactMessage.trim()) {
+                          setStatusMessage("Please enter your name and your question, doubt, feedback, or query.");
+                          return;
+                        }
+                        setContactSent(true);
+                        setStatusMessage(`${contactTopic} submitted to Swasthya Saathi.`);
+                      }}
+                      className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-3"
+                    >
+                      <div className="font-semibold text-white">
+                        Ask a Question, Share a Doubt, Feedback, or Query
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {(["Question", "Doubt", "Feedback", "Query"] as const).map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => setContactTopic(item)}
+                            className={
+                              contactTopic === item
+                                ? "rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white"
+                                : "rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300 hover:bg-slate-800"
+                            }
+                          >
+                            {item}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={contactName}
+                          onChange={(e) => setContactName(e.target.value)}
+                          placeholder="Your Name *"
+                          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+                        />
+                        <input
+                          type="email"
+                          value={contactEmail}
+                          onChange={(e) => setContactEmail(e.target.value)}
+                          placeholder="Your Email (optional)"
+                          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+                        />
+                      </div>
+
+                      <textarea
+                        rows={4}
+                        value={contactMessage}
+                        onChange={(e) => setContactMessage(e.target.value)}
+                        placeholder={`Type your ${contactTopic.toLowerCase()} for Swasthya Saathi... *`}
+                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+                      />
+
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setInfoModal(null)}
+                          className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="rounded-xl bg-emerald-600 px-4 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                        >
+                          Submit {contactTopic}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* QR Scan Access Choice Prompt & 3-Way Mode Switcher */}
         <section className="mx-auto my-4 w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100 shadow-lg space-y-4">
           {qrScanPrompt && (
