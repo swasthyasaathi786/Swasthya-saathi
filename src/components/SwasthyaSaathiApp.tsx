@@ -1138,6 +1138,218 @@ return (
               )}
             </div>
           )}
+
+          {role === "founder" && (
+            <div className="rounded-xl bg-slate-950/90 border border-amber-800/60 p-4 space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-amber-300">Founder / Admin Console</span>
+                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-200">
+                  {founderUnlocked ? "Founder Unlocked" : "PIN Required"}
+                </span>
+              </div>
+
+              {!founderUnlocked ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (pinInput.trim() === FOUNDER_PIN) {
+                      setFounderUnlocked(true);
+                      await loadAdminConsoleData();
+                      setStatusMessage("Founder Console unlocked.");
+                    } else {
+                      setStatusMessage("Invalid Founder PIN.");
+                    }
+                  }}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <input
+                    type="password"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    placeholder="Enter Founder PIN"
+                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-amber-600 px-3.5 py-2 font-semibold text-white hover:bg-amber-500"
+                  >
+                    Unlock Founder Console
+                  </button>
+                </form>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(["fulfillment", "reports", "audit"] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => setAdminTab(tab)}
+                          className={
+                            adminTab === tab
+                              ? "rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white capitalize"
+                              : "rounded-lg bg-slate-900 px-3 py-1.5 text-slate-300 hover:bg-slate-800 capitalize"
+                          }
+                        >
+                          {tab}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => printQrLabelSheet(true)}
+                        className="rounded-lg border border-amber-500/50 bg-slate-900 px-2.5 py-1.5 text-amber-300 hover:bg-slate-800"
+                      >
+                        Print Pending QR Sheet
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => printQrLabelSheet(false)}
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-200 hover:bg-slate-800"
+                      >
+                        Print All QR Sheet
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFounderUnlocked(false);
+                          setPinInput("");
+                          setStatusMessage("Founder Console locked.");
+                        }}
+                        className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-slate-400 hover:bg-slate-800"
+                      >
+                        Lock
+                      </button>
+                    </div>
+                  </div>
+
+                  {adminTab === "fulfillment" && (
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <input
+                          type="text"
+                          value={adminSearch}
+                          onChange={(e) => setAdminSearch(e.target.value)}
+                          placeholder="Search card ID, name, or locality..."
+                          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-white"
+                        />
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(["all", "pending", "printed", "delivered"] as const).map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={() => setFulfillmentFilter(st)}
+                              className={
+                                fulfillmentFilter === st
+                                  ? "rounded-lg bg-slate-700 px-2.5 py-1 text-white capitalize"
+                                  : "rounded-lg bg-slate-900 px-2.5 py-1 text-slate-400 hover:bg-slate-800 capitalize"
+                              }
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="max-h-64 overflow-y-auto space-y-2">
+                        {allPatients
+                          .filter((pt: any) => {
+                            const status = pt.fulfillment_status || "pending";
+                            const matchesStatus = fulfillmentFilter === "all" || status === fulfillmentFilter;
+                            const q = adminSearch.trim().toLowerCase();
+                            const matchesQuery =
+                              !q ||
+                              String(pt.card_id || "").toLowerCase().includes(q) ||
+                              String(pt.full_name || "").toLowerCase().includes(q) ||
+                              String(pt.locality || "").toLowerCase().includes(q);
+                            return matchesStatus && matchesQuery;
+                          })
+                          .map((pt: any, idx: number) => {
+                            const currentStatus = pt.fulfillment_status || "pending";
+                            return (
+                              <div
+                                key={pt.card_id || idx}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/90 p-2.5"
+                              >
+                                <div>
+                                  <div className="font-mono font-semibold text-amber-300">{pt.card_id}</div>
+                                  <div className="text-slate-200">
+                                    {pt.full_name || "Unnamed"} • Kit: {pt.kit_type || "both"} • Status:{" "}
+                                    <span className="font-semibold text-white">{currentStatus}</span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  {(["pending", "printed", "delivered"] as const).map((nextSt) => (
+                                    <button
+                                      key={nextSt}
+                                      type="button"
+                                      onClick={() => updateFulfillmentStatus(pt.card_id, nextSt)}
+                                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200 hover:border-amber-500 capitalize"
+                                    >
+                                      {nextSt}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+
+                  {adminTab === "reports" && (
+                    <div className="max-h-64 overflow-y-auto space-y-1.5">
+                      {allReports.length === 0 ? (
+                        <p className="text-slate-400">No uploaded reports found.</p>
+                      ) : (
+                        allReports.map((rep: any, idx: number) => (
+                          <div
+                            key={rep.id || idx}
+                            className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/90 p-2"
+                          >
+                            <div>
+                              <span className="font-mono text-amber-300">{rep.card_id}</span> —{" "}
+                              <span>{rep.file_name || "Report"}</span>
+                            </div>
+                            {rep.public_url && (
+                              <a
+                                href={rep.public_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-sky-400 underline"
+                              >
+                                View
+                              </a>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+
+                  {adminTab === "audit" && (
+                    <div className="max-h-64 overflow-y-auto space-y-1.5">
+                      {auditLogs.length === 0 ? (
+                        <p className="text-slate-400">No emergency glass-break audit logs found.</p>
+                      ) : (
+                        auditLogs.map((log: any, idx: number) => (
+                          <div
+                            key={log.id || idx}
+                            className="rounded-lg border border-slate-800 bg-slate-900/90 p-2"
+                          >
+                            <span className="font-mono text-rose-300">{log.card_id}</span> —{" "}
+                            <span>{log.justification || "Emergency access"}</span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
         </section>
 </div>
   );
