@@ -104,7 +104,7 @@ const [selfRegMode, setSelfRegMode] = useState(false);
 const [reports, setReports] = useState<any[]>([]);
 const [loadingReports, setLoadingReports] = useState(false);
 const [verifierName, setVerifierName] = useState("GMC Doda Clinician");
-const [adminTab, setAdminTab] = useState<"fulfillment" | "reports" | "audit">("fulfillment");
+const [adminTab, setAdminTab] = useState<"overview" | "fulfillment" | "audit">("overview");
 const [fulfillmentFilter, setFulfillmentFilter] = useState<"all" | "pending" | "printed" | "delivered">("all");
 const [adminSearch, setAdminSearch] = useState("");
 const [allPatients, setAllPatients] = useState<any[]>([]);
@@ -127,6 +127,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [savingPatientEdit, setSavingPatientEdit] = useState<boolean>(false);
   const [infoModal, setInfoModal] = useState<"about" | "contact" | null>(null);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [founderDashboardOpen, setFounderDashboardOpen] = useState<boolean>(false);
   const [contactTopic, setContactTopic] = useState<"Question" | "Doubt" | "Feedback" | "Query">("Question");
   const [sendingContact, setSendingContact] = useState<boolean>(false);
   const [contactError, setContactError] = useState<string>("");
@@ -827,9 +828,182 @@ return (
               >
                 <span>Contact Us</span>
               </button>
+              <div className="my-1 border-t border-slate-800" />
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setFounderUnlocked(false);
+                  setPinInput("");
+                  setFounderDashboardOpen(true);
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-amber-300 hover:bg-slate-800"
+              >
+                <span>Founder Dashboard</span>
+                <span className="text-[10px] text-amber-400">PIN</span>
+              </button>
             </div>
           )}
         </div>
+
+        {/* Dedicated PIN-Gated Founder Dashboard */}
+        {founderDashboardOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 overflow-y-auto">
+            <div className="w-full max-w-2xl rounded-2xl border border-amber-700/70 bg-slate-950 p-4 sm:p-5 text-slate-100 shadow-2xl space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <div>
+                  <h3 className="text-base font-bold text-amber-300">
+                    Founder Dashboard
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    PIN-protected founder logistics &amp; audit view (no access to private patient medical reports).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFounderUnlocked(false);
+                    setPinInput("");
+                    setFounderDashboardOpen(false);
+                  }}
+                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  Close &amp; Lock
+                </button>
+              </div>
+              {!founderUnlocked ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (pinInput.trim() === FOUNDER_PIN) {
+                      setFounderUnlocked(true);
+                      await loadAdminConsoleData();
+                      setStatusMessage("Founder Dashboard unlocked.");
+                    } else {
+                      setStatusMessage("Invalid Founder PIN.");
+                    }
+                  }}
+                  className="flex flex-col sm:flex-row gap-2 pt-1"
+                >
+                  <input
+                    type="password"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    placeholder="Enter Founder PIN"
+                    className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                  >
+                    Unlock Dashboard
+                  </button>
+                </form>
+              ) : (
+                <div className="space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(["overview", "fulfillment", "audit"] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => setAdminTab(tab)}
+                          className={
+                            adminTab === tab
+                              ? "rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white capitalize"
+                              : "rounded-lg bg-slate-900 px-3 py-1.5 text-slate-300 hover:bg-slate-800 capitalize"
+                          }
+                        >
+                          {tab}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => printQrLabelSheet(true)}
+                        className="rounded-lg border border-amber-500/50 bg-slate-900 px-2.5 py-1.5 text-amber-300 hover:bg-slate-800"
+                      >
+                        Print Pending QR Sheet
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFounderUnlocked(false);
+                          setPinInput("");
+                          setFounderDashboardOpen(false);
+                        }}
+                        className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-slate-300 hover:bg-slate-800"
+                      >
+                        Lock &amp; Exit
+                      </button>
+                    </div>
+                  </div>
+
+                  {adminTab === "overview" && (
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-xl border border-slate-800 bg-slate-900 p-3">
+                        <div className="text-base font-bold text-white">{allPatients.length}</div>
+                        <div className="text-[11px] text-slate-400">Registered IDs</div>
+                      </div>
+                      <div className="rounded-xl border border-slate-800 bg-slate-900 p-3">
+                        <div className="text-base font-bold text-amber-300">
+                          {allPatients.filter((pt: any) => (pt.fulfillment_status || "pending") !== "delivered").length}
+                        </div>
+                        <div className="text-[11px] text-slate-400">Pending / Active Kits</div>
+                      </div>
+                      <div className="rounded-xl border border-slate-800 bg-slate-900 p-3">
+                        <div className="text-base font-bold text-rose-300">{auditLogs.length}</div>
+                        <div className="text-[11px] text-slate-400">Audit Events</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {adminTab === "fulfillment" && (
+                    <div className="max-h-60 overflow-y-auto space-y-1.5">
+                      {allPatients.length === 0 ? (
+                        <p className="text-slate-400">No fulfillment records loaded.</p>
+                      ) : (
+                        allPatients.map((pt: any, idx: number) => (
+                          <div
+                            key={pt.card_id || idx}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2"
+                          >
+                            <div className="truncate">
+                              <span className="font-mono text-amber-300">{pt.card_id}</span>
+                              <span className="ml-2 text-slate-300">{pt.full_name}</span>
+                            </div>
+                            <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] uppercase text-amber-200">
+                              {pt.fulfillment_status || "pending"}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+
+                  {adminTab === "audit" && (
+                    <div className="max-h-60 overflow-y-auto space-y-1.5">
+                      {auditLogs.length === 0 ? (
+                        <p className="text-slate-400">No audit log events found.</p>
+                      ) : (
+                        auditLogs.map((log: any, idx: number) => (
+                          <div
+                            key={log.id || idx}
+                            className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-slate-300"
+                          >
+                            <span className="font-mono text-rose-300">{log.card_id}</span>
+                            <span className="ml-2">{log.access_type || log.action || "Access event"}</span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* About Us & Contact Us Modal */}
         {infoModal !== null && (
@@ -1464,7 +1638,7 @@ return (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {(["fulfillment", "reports", "audit"] as const).map((tab) => (
+                      {(["overview", "fulfillment", "audit"] as const).map((tab) => (
                         <button
                           key={tab}
                           type="button"
@@ -1582,33 +1756,27 @@ return (
                     </div>
                   )}
 
-                  {adminTab === "reports" && (
-                    <div className="max-h-64 overflow-y-auto space-y-1.5">
-                      {allReports.length === 0 ? (
-                        <p className="text-slate-400">No uploaded reports found.</p>
-                      ) : (
-                        allReports.map((rep: any, idx: number) => (
-                          <div
-                            key={rep.id || idx}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/90 p-2"
-                          >
-                            <div>
-                              <span className="font-mono text-amber-300">{rep.card_id}</span> —{" "}
-                              <span>{rep.file_name || "Report"}</span>
-                            </div>
-                            {rep.public_url && (
-                              <a
-                                href={rep.public_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-sky-400 underline"
-                              >
-                                View
-                              </a>
-                            )}
+                  {adminTab === "overview" && (
+                    <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/90 p-3">
+                      <div className="text-[11px] font-semibold text-amber-300">
+                        Founder Operations Summary (Patient Medical Reports Hidden for Privacy)
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+                          <div className="text-base font-bold text-white">{allPatients.length}</div>
+                          <div className="text-[10px] text-slate-400">Registered IDs</div>
+                        </div>
+                        <div className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+                          <div className="text-base font-bold text-amber-300">
+                            {allPatients.filter((pt: any) => (pt.fulfillment_status || "pending") !== "delivered").length}
                           </div>
-                        ))
-                      )}
+                          <div className="text-[10px] text-slate-400">Active Kits</div>
+                        </div>
+                        <div className="rounded-lg border border-slate-800 bg-slate-950 p-2">
+                          <div className="text-base font-bold text-rose-300">{auditLogs.length}</div>
+                          <div className="text-[10px] text-slate-400">Audit Events</div>
+                        </div>
+                      </div>
                     </div>
                   )}
 
