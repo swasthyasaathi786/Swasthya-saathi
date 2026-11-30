@@ -128,6 +128,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [infoModal, setInfoModal] = useState<"about" | "contact" | null>(null);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [contactTopic, setContactTopic] = useState<"Question" | "Doubt" | "Feedback" | "Query">("Question");
+  const [sendingContact, setSendingContact] = useState<boolean>(false);
+  const [contactError, setContactError] = useState<string>("");
   const [contactName, setContactName] = useState<string>("");
   const [contactEmail, setContactEmail] = useState<string>("");
   const [contactMessage, setContactMessage] = useState<string>("");
@@ -917,20 +919,54 @@ return (
                     </div>
                   ) : (
                     <form
-                      onSubmit={(e) => {
+                      onSubmit={async (e) => {
                         e.preventDefault();
+                        setContactError("");
                         if (!contactName.trim() || !contactMessage.trim()) {
-                          setStatusMessage("Please enter your name and your question, doubt, feedback, or query.");
+                          const msg = "Please enter your name and your question, doubt, feedback, or query.";
+                          setContactError(msg);
+                          setStatusMessage(msg);
                           return;
                         }
-                        setContactSent(true);
-                        setStatusMessage(`${contactTopic} submitted to Swasthya Saathi.`);
+                        setSendingContact(true);
+                        try {
+                          const res = await fetch("/api/contact", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              name: contactName.trim(),
+                              email: contactEmail.trim(),
+                              topic: contactTopic,
+                              message: contactMessage.trim(),
+                            }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (!res.ok) {
+                            const errMsg = data?.error || "Could not send message to email.";
+                            setContactError(errMsg);
+                            setStatusMessage(errMsg);
+                            return;
+                          }
+                          setContactSent(true);
+                          setStatusMessage(`${contactTopic} sent to swasthyasaathi.connect@gmail.com.`);
+                        } catch {
+                          const errMsg = "Network error while sending your message.";
+                          setContactError(errMsg);
+                          setStatusMessage(errMsg);
+                        } finally {
+                          setSendingContact(false);
+                        }
                       }}
                       className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-3"
                     >
                       <div className="font-semibold text-white">
                         Ask a Question, Share a Doubt, Feedback, or Query
                       </div>
+                      {contactError && (
+                        <div className="rounded-lg border border-rose-500/50 bg-rose-950/50 p-2.5 text-rose-200">
+                          {contactError}
+                        </div>
+                      )}
 
                       <div className="flex flex-wrap gap-1.5">
                         {(["Question", "Doubt", "Feedback", "Query"] as const).map((item) => (
@@ -984,9 +1020,10 @@ return (
                         </button>
                         <button
                           type="submit"
-                          className="rounded-xl bg-emerald-600 px-4 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                          disabled={sendingContact}
+                          className="rounded-xl bg-emerald-600 px-4 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                         >
-                          Submit {contactTopic}
+                          {sendingContact ? "Sending..." : `Submit ${contactTopic}`}
                         </button>
                       </div>
                     </form>
