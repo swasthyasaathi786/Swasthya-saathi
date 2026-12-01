@@ -140,6 +140,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   };
 
   const [recordProvenance, setRecordProvenance] = useState<Record<string, { tag: ProvenanceTag; by: string; at: string }>>({});
+  const [patientAuditLogs, setPatientAuditLogs] = useState<any[]>([]);
+  const [loadingPatientAudit, setLoadingPatientAudit] = useState<boolean>(false);
   const [contactTopic, setContactTopic] = useState<"Question" | "Doubt" | "Feedback" | "Query">("Question");
   const [sendingContact, setSendingContact] = useState<boolean>(false);
   const [contactError, setContactError] = useState<string>("");
@@ -520,6 +522,41 @@ async function loadAdminConsoleData() {
   if (aRes.data) setAuditLogs(aRes.data);
   if (rRes.data) setAllReports(rRes.data);
 }
+
+  async function loadPatientAuditLogs(targetCardId: string) {
+    const cleanId = (targetCardId || "").trim().toUpperCase();
+    if (!cleanId) {
+      setPatientAuditLogs([]);
+      return;
+    }
+    setLoadingPatientAudit(true);
+    try {
+      const { data, error } = await supabase
+        .from("emergency_audit_logs")
+        .select("*")
+        .eq("card_id", cleanId)
+        .order("created_at", { ascending: false })
+        .limit(30);
+
+      const dbRows = !error && Array.isArray(data) ? data : [];
+      const localMatches = (Array.isArray(auditLogs) ? auditLogs : []).filter(
+        (item: any) => String(item?.card_id || "").trim().toUpperCase() === cleanId
+      );
+
+      const seen = new Set<string>();
+      const merged = [...dbRows, ...localMatches].filter((row: any, idx: number) => {
+        const key = String(row?.id ?? `${row?.card_id || cleanId}-${row?.created_at || row?.timestamp || idx}`);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      setPatientAuditLogs(merged);
+    } finally {
+      setLoadingPatientAudit(false);
+    }
+  }
+
 
 async function updateFulfillmentStatus(patientCardId: string, status: "pending" | "printed" | "delivered") {
   await supabase
