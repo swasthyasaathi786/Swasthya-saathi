@@ -245,6 +245,9 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
             <div class="card-info">
               <div class="c-name">${pt.full_name}</div>
               <div class="c-id">${pt.card_id}</div>
+            <div class="c-meta">Blood: ${pt.blood_group || "N/A"}</div>
+            <div class="c-meta">Phone: ${pt.phone || pt.emergency_contact || "N/A"}</div>
+            <div class="c-meta">Notes: ${pt.conditions || pt.allergies || "None"}</div>
             </div>
           </div>
         </div>`
@@ -280,7 +283,11 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .card-qr-col img.card-qr { width: 30mm; height: 30mm; display: block; }
     .card-scan-sub { font-size: 6.5px; font-weight: 700; color: #334155; margin-top: 1mm; letter-spacing: 0.03em; text-align: center; }
     .c-name { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 2mm; }
-    .c-id { font-family: monospace; font-size: 10.5px; font-weight: 700; color: #059669; }
+    
+.c-meta { font-size: 7px; font-weight: 600; color: #1e293b; line-height: 1.25; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-info { min-width: 0; flex: 1; }
+
+.c-id { font-family: monospace; font-size: 10.5px; font-weight: 700; color: #059669; }
     @media print { .no-print { display: none; } }
   
 .id-card {
@@ -305,15 +312,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   color: #0f172a !important;
   margin-bottom: 6px;
 }
-.card-body {
-  display: flex !important;
-  flex-direction: row;
-  gap: 12px;
-  align-items: center;
-  visibility: visible !important;
-  opacity: 1 !important;
-  color: #0f172a !important;
-}
+
 .card-qr-col, .card-info {
   visibility: visible !important;
   opacity: 1 !important;
