@@ -525,7 +525,7 @@ async function loadAdminConsoleData() {
 
   async function loadPatientAuditLogs(targetCardId: string) {
     const cleanId = (targetCardId || "").trim().toUpperCase();
-    if (!cleanId) {
+    if (!patientAuthenticated || !cleanId) {
       setPatientAuditLogs([]);
       return;
     }
