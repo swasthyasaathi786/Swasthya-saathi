@@ -282,7 +282,24 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .c-name { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 2mm; }
     .c-id { font-family: monospace; font-size: 10.5px; font-weight: 700; color: #059669; }
     @media print { .no-print { display: none; } }
-  </style>
+  
+.id-card, .card-header, .card-body, .card-qr-col, .card-info {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+  min-height: 72px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.id-card {
+  border: 1.5px solid #0f172a !important;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+</style>
 </head>
 <body>
   <div class="no-print" style="background:#ecfdf5;padding:8px 12px;margin-bottom:8px;border-radius:6px;font-size:12px;">
@@ -290,9 +307,10 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     <button onclick="window.print()" style="margin-left:10px;padding:4px 10px;background:#059669;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print Now</button>
   </div>
   <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
-  <div class="band-grid">${wristbandHtml}</div>
-  <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
-  </body>
+    <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
+  
+        ${cardHtml}
+      </body>
 </html>`);
     win.document.close();
   };
