@@ -1311,7 +1311,16 @@ return (
                               <option value="card">Kit: Printable Health Card</option>
                               <option value="wristband">Kit: 1-inch Wristband Only</option>
                             </select>
-                                                      </form>
+                                                                    <div className="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={founderRegBusy}
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                >
+                  {founderRegBusy ? "Registering..." : "Register Patient & Generate QR"}
+                </button>
+              </div>
+</form>
 
                           <div className="flex flex-col sm:flex-row items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 p-2.5">
                             <img
