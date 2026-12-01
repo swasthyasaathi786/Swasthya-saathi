@@ -1259,8 +1259,7 @@ return (
                         <div className="rounded-xl border border-emerald-800/60 bg-slate-900/90 p-3 space-y-3 text-xs my-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <div className="font-semibold text-emerald-300">Founder Register &amp; Generate QR</div>
-                              <div className="text-[11px] text-slate-400">Register a patient profile and generate a scan/print QR for their Card ID.</div>
+                                                            <div className="text-[11px] text-slate-400">Register a patient profile and generate a scan/print QR for their Card ID.</div>
                             </div>
                             <span className="rounded bg-emerald-950 border border-emerald-800/70 px-2 py-0.5 text-[10px] text-emerald-300 font-mono">
                               {(founderQrTargetId || cardId || "SS-DODA-000000")}
@@ -1369,8 +1368,7 @@ return (
               <div className="w-full rounded-xl border border-emerald-800/60 bg-slate-900/90 p-3 space-y-3 text-xs my-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-emerald-300">Founder Register &amp; Generate QR</div>
-                    <div className="text-[11px] text-slate-400">Register a patient profile and generate a scan/print QR for their Card ID.</div>
+                                        <div className="text-[11px] text-slate-400">Register a patient profile and generate a scan/print QR for their Card ID.</div>
                   </div>
                   <span className="rounded bg-emerald-950 border border-emerald-800/70 px-2 py-0.5 text-[10px] text-emerald-300 font-mono">
                     {founderQrTargetId || cardId || "SS-DODA-000000"}
