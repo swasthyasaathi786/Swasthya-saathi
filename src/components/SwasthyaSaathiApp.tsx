@@ -132,6 +132,13 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [founderDashboardOpen, setFounderDashboardOpen] = useState<boolean>(false);
   const [clinicianDashboardOpen, setClinicianDashboardOpen] = useState<boolean>(false);
   const [reportProvenance, setReportProvenance] = useState<Record<string, { tag: ProvenanceTag; by: string; at: string }>>({});
+  const getProvenanceBadge = (
+    key: string,
+    fallback: ProvenanceTag = "Self-Reported"
+  ): ProvenanceTag => {
+    return recordProvenance[key]?.tag || reportProvenance[key]?.tag || fallback;
+  };
+
   const [recordProvenance, setRecordProvenance] = useState<Record<string, { tag: ProvenanceTag; by: string; at: string }>>({});
   const [contactTopic, setContactTopic] = useState<"Question" | "Doubt" | "Feedback" | "Query">("Question");
   const [sendingContact, setSendingContact] = useState<boolean>(false);
@@ -912,7 +919,7 @@ return (
                 <div className="font-semibold text-sky-300">
                   Clinical History Provenance Tagging ({patient?.full_name || fullName || cardId || "Patient"})
                 </div>
-                {(["Allergies", "Chronic Conditions", "Current Medications"] as const).map((field) => {
+                {(["Blood Group", "Allergies", "Chronic Conditions", "Current Medications"] as const).map((field) => {
                   const currentTag = recordProvenance[field]?.tag || "Self-Reported";
                   return (
                     <div
@@ -1738,21 +1745,49 @@ return (
                   <div className="font-semibold text-rose-300">
                     Essential Emergency Summary (Consented Fields Only)
                   </div>
-                  <div>
-                    <strong>Blood Group:</strong>{" "}
-                    {consentBloodGroup ? (patient?.blood_group || bloodGroup || "Not specified") : "Consent withheld by patient"}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <strong>Blood Group:</strong>{" "}
+                      {consentBloodGroup ? (patient?.blood_group || bloodGroup || "Not specified") : "Consent withheld by patient"}
+                    </div>
+                    {consentBloodGroup && (
+                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                        {getProvenanceBadge("Blood Group", "Document Supported")}
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    <strong>Allergies:</strong>{" "}
-                    {consentAllergies ? (patient?.allergies || allergies || "None reported") : "Consent withheld by patient"}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <strong>Allergies:</strong>{" "}
+                      {consentAllergies ? (patient?.allergies || allergies || "None reported") : "Consent withheld by patient"}
+                    </div>
+                    {consentAllergies && (
+                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                        {getProvenanceBadge("Allergies", "Self-Reported")}
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    <strong>Current Medications:</strong>{" "}
-                    {consentMedications ? (patient?.medications || medications || "None reported") : "Consent withheld by patient"}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <strong>Current Medications:</strong>{" "}
+                      {consentMedications ? (patient?.medications || medications || "None reported") : "Consent withheld by patient"}
+                    </div>
+                    {consentMedications && (
+                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                        {getProvenanceBadge("Current Medications", "Self-Reported")}
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    <strong>Chronic Diseases:</strong>{" "}
-                    {consentConditions ? (patient?.chronic_conditions || conditions || "None reported") : "Consent withheld by patient"}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <strong>Chronic Diseases:</strong>{" "}
+                      {consentConditions ? (patient?.chronic_conditions || conditions || "None reported") : "Consent withheld by patient"}
+                    </div>
+                    {consentConditions && (
+                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                        {getProvenanceBadge("Chronic Conditions", "Self-Reported")}
+                      </span>
+                    )}
                   </div>
                 </div>
               )}
