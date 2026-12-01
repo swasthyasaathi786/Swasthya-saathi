@@ -436,10 +436,28 @@ const [allReports, setAllReports] = useState<any[]>([]);
       setStatusMessage("Enter clinical justification before unlocking glass-break.");
       return;
     }
-    await supabase.from("emergency_audit_logs").insert({
-      card_id: cardId.trim().toUpperCase(),
-      justification: emergencyReason.trim(),
-    });
+    const cleanCard = cardId.trim().toUpperCase();
+    const reasonText = emergencyReason.trim();
+    const { data: insertedGb } = await supabase
+      .from("emergency_audit_logs")
+      .insert({ card_id: cleanCard, justification: reasonText })
+      .select("*")
+      .maybeSingle();
+    const gbEntry = insertedGb || {
+      id: `gb-${Date.now()}`,
+      card_id: cleanCard,
+      access_mode: "Emergency Glass-Break",
+      accessed_by: "Emergency Glass-Break Responder",
+      justification: reasonText,
+      details: reasonText,
+      created_at: new Date().toISOString(),
+    };
+    setAuditLogs((prev: any[]) => [gbEntry, ...(Array.isArray(prev) ? prev : [])]);
+    setPatientAuditLogs((prev: any[]) =>
+      String(cardId || "").trim().toUpperCase() === cleanCard
+        ? [gbEntry, ...(Array.isArray(prev) ? prev : [])]
+        : prev
+    );
     setGlassBreakUnlocked(true);setStatusMessage("Emergency glass-break UNLOCKED & audit-logged for " + cardId);
   }
 
@@ -580,6 +598,44 @@ React.useEffect(() => {
     loadAdminConsoleData();
   }
 }, [founderUnlocked]);
+
+
+const lastLoggedRoleRef = React.useRef<string>("");
+React.useEffect(() => {
+  const cleanCard = (cardId || "").trim().toUpperCase();
+  if (!clinicianVerified || !cleanCard) return;
+  const activeRoleLabel = typeof role === "string" && role.trim() ? role.trim() : "Clinician";
+  const marker = `${cleanCard}::${activeRoleLabel}`;
+  if (lastLoggedRoleRef.current === marker) return;
+  lastLoggedRoleRef.current = marker;
+
+  const actorName =
+    (typeof verifierName === "string" && verifierName.trim()) ||
+    `Verified ${activeRoleLabel}`;
+
+  const roleEntry = {
+    id: `rb-${Date.now()}`,
+    card_id: cleanCard,
+    access_mode: "Role-Based Access",
+    role: activeRoleLabel,
+    verifier_role: activeRoleLabel,
+    accessed_by: actorName,
+    details: `Role-based access (${activeRoleLabel}) verified for ${cleanCard}`,
+    created_at: new Date().toISOString(),
+  };
+
+  setAuditLogs((prev: any[]) => [roleEntry, ...(Array.isArray(prev) ? prev : [])]);
+  setPatientAuditLogs((prev: any[]) =>
+    String(cardId || "").trim().toUpperCase() === cleanCard
+      ? [roleEntry, ...(Array.isArray(prev) ? prev : [])]
+      : prev
+  );
+
+  void supabase.from("emergency_audit_logs").insert({
+    card_id: cleanCard,
+    justification: `Role-Based Access (${activeRoleLabel}) by ${actorName}`,
+  });
+}, [clinicianVerified, cardId]);
 
 return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
