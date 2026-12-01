@@ -749,13 +749,6 @@ return (
               alt="Swasthya Saathi"
               className="w-24 h-24 mx-auto rounded-2xl p-2 shadow-md bg-[#064e3b] bg-white object-contain"
             />
-              <div className="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="submit"
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
-                >
-                </button>
-              </div>
             <div className="space-y-2">
               
               <h1 className="text-2xl md:text-3xl font-bold text-white">
