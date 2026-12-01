@@ -321,7 +321,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
 </head>
 <body>
     <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
-    <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
+<div class="band-grid">${wristbandHtml}</div>
+<h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
   
         ${cardHtml}
       </body>
@@ -748,6 +749,14 @@ return (
               alt="Swasthya Saathi"
               className="w-24 h-24 mx-auto rounded-2xl p-2 shadow-md bg-[#064e3b] bg-white object-contain"
             />
+              <div className="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                >
+                  Register Patient &amp; Generate QR
+                </button>
+              </div>
             <div className="space-y-2">
               
               <h1 className="text-2xl md:text-3xl font-bold text-white">
@@ -1415,46 +1424,7 @@ return (
     </select>
       </form>
 
-  <div className="flex flex-col sm:flex-row items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 p-2.5">
-    <img
-      src={`https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(
-        typeof window !== "undefined"
-          ? `${window.location.origin}/?card=${encodeURIComponent(founderQrTargetId || cardId || "SS-DODA-000000")}`
-          : (founderQrTargetId || cardId || "SS-DODA-000000")
-      )}`}
-      alt={`QR code for ${founderQrTargetId || cardId || "patient card"}`}
-      className="h-24 w-24 rounded-md bg-white p-1 shrink-0"
-    />
-    <div className="space-y-1 flex-1 min-w-0">
-      <div className="font-semibold text-white truncate">
-        QR ID: {founderQrTargetId || cardId || "Select or register a Card ID"}
-      </div>
-      <div className="text-[11px] text-slate-400 break-all">
-        Scan target: {typeof window !== "undefined" ? `${window.location.origin}/?card=${founderQrTargetId || cardId || ""}` : (founderQrTargetId || cardId || "")}
-      </div>
-      <div className="flex flex-wrap gap-2 pt-1">
-        <input
-          type="text"
-          value={founderQrTargetId || cardId}
-          onChange={(e) => {
-            const v = e.target.value.toUpperCase();
-            setFounderQrTargetId(v);
-            setCardId(v);
-          }}
-          placeholder="Card ID to generate QR"
-          className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white font-mono"
-        />
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-100 hover:bg-slate-700"
-        >
-          Print QR Label
-        </button>
-      </div>
-    </div>
   </div>
-</div>
 
 <button
                         type="button"
