@@ -1637,6 +1637,83 @@ return (
                         {uploading ? "Uploading Report..." : "Upload Medical Report"}
                         <input type="file" onChange={handleFileUpload} className="hidden" />
                       </label>
+              {patientAuthenticated && (
+                <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3 space-y-2 text-xs mt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-emerald-300">
+                        My Access Audit Logs ({cardId || "No Card ID"})
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        Who accessed your info via Emergency Glass-Break or Role-Based Access.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => loadPatientAuditLogs(cardId)}
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-200 hover:bg-slate-800"
+                    >
+                      {loadingPatientAudit ? "Refreshing..." : "Refresh Logs"}
+                    </button>
+                  </div>
+
+                  {patientAuditLogs.length === 0 ? (
+                    <p className="text-[11px] text-slate-400">
+                      No Emergency Glass-Break or Role-Based access events recorded yet for {cardId || "this card"}.
+                    </p>
+                  ) : (
+                    <div className="max-h-48 overflow-y-auto space-y-1.5">
+                      {patientAuditLogs.map((log: any, idx: number) => {
+                        const rawMode = String(
+                          log?.access_mode || log?.mode || log?.role || log?.event_type || "Access"
+                        );
+                        const isEmergency =
+                          rawMode.toLowerCase().includes("emerg") || rawMode.toLowerCase().includes("glass");
+                        const label = isEmergency
+                          ? "Emergency Glass-Break"
+                          : rawMode.toLowerCase().includes("clin") || rawMode.toLowerCase().includes("role")
+                          ? `Role-Based Access (${log?.verifier_role || log?.role || "Clinician"})`
+                          : rawMode;
+                        const actor =
+                          log?.accessed_by ||
+                          log?.verifier_name ||
+                          log?.accessor_name ||
+                          log?.actor ||
+                          (isEmergency ? "Emergency Responder / Scanner" : "Healthcare Provider");
+                        const when = log?.created_at || log?.timestamp || log?.accessed_at || "Recent";
+
+                        return (
+                          <div
+                            key={log?.id || idx}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-2"
+                          >
+                            <div className="space-y-0.5">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={
+                                    isEmergency
+                                      ? "rounded bg-rose-950 border border-rose-800/70 px-2 py-0.5 text-[10px] font-semibold text-rose-300"
+                                      : "rounded bg-sky-950 border border-sky-800/70 px-2 py-0.5 text-[10px] font-semibold text-sky-300"
+                                  }
+                                >
+                                  {label}
+                                </span>
+                                <span className="font-medium text-slate-100">{actor}</span>
+                              </div>
+                              {(log?.details || log?.reason || log?.summary) && (
+                                <div className="text-[11px] text-slate-400">
+                                  {log?.details || log?.reason || log?.summary}
+                                </div>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-slate-400 font-mono">{String(when)}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
                     </div>
                   </form>
                 </div>
