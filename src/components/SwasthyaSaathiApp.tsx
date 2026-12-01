@@ -302,11 +302,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
 </style>
 </head>
 <body>
-  <div class="no-print" style="background:#ecfdf5;padding:8px 12px;margin-bottom:8px;border-radius:6px;font-size:12px;">
-    <strong>Ready to Print:</strong> Print on A4 sticker paper (100% scale, no fit-to-page) for 21×48 mm smart band stickers and CR80 health cards.
-    <button onclick="window.print()" style="margin-left:10px;padding:4px 10px;background:#059669;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print Now</button>
-  </div>
-  <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
+    <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
     <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
   
         ${cardHtml}
