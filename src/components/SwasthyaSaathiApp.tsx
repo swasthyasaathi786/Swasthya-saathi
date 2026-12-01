@@ -754,7 +754,6 @@ return (
                   type="submit"
                   className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
                 >
-                  Register Patient &amp; Generate QR
                 </button>
               </div>
             <div className="space-y-2">
