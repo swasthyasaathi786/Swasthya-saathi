@@ -292,8 +292,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
   <div class="band-grid">${wristbandHtml}</div>
   <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
-  <div class="card-grid">${cardHtml}</div>
-</body>
+  </body>
 </html>`);
     win.document.close();
   };
@@ -1498,7 +1497,7 @@ return (
                   )}
 
                   {adminTab === "fulfillment" && (
-                    <div className="max-h-60 overflow-y-auto space-y-1.5">
+                    <div className="max-h-none sm:max-h-60 overflow-y-auto space-y-1.5">
                       {allPatients.length === 0 ? (
                         <p className="text-slate-400">No fulfillment records loaded.</p>
                       ) : (
@@ -1521,7 +1520,7 @@ return (
                   )}
 
                   {adminTab === "audit" && (
-                    <div className="max-h-60 overflow-y-auto space-y-1.5">
+                    <div className="max-h-none sm:max-h-60 overflow-y-auto space-y-1.5">
                       {auditLogs.length === 0 ? (
                         <p className="text-slate-400">No audit log events found.</p>
                       ) : (
@@ -2374,7 +2373,7 @@ return (
   </div>
 </div>
 
-<div className="max-h-64 overflow-y-auto space-y-2">
+<div className="max-h-none sm:max-h-64 overflow-y-auto space-y-2">
                         {allPatients
                           .filter((pt: any) => {
                             const status = pt.fulfillment_status || "pending";
@@ -2445,7 +2444,7 @@ return (
                   )}
 
                   {adminTab === "audit" && (
-                    <div className="max-h-64 overflow-y-auto space-y-1.5">
+                    <div className="max-h-none sm:max-h-64 overflow-y-auto space-y-1.5">
                       {auditLogs.length === 0 ? (
                         <p className="text-slate-400">No emergency glass-break audit logs found.</p>
                       ) : (
