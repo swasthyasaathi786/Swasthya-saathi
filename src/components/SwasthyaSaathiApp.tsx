@@ -245,9 +245,6 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
             <div class="card-info">
               <div class="c-name">${pt.full_name}</div>
               <div class="c-id">${pt.card_id}</div>
-            <div class="c-meta">Blood: ${pt.blood_group || "N/A"}</div>
-            <div class="c-meta">Phone: ${pt.phone || pt.emergency_contact || "N/A"}</div>
-            <div class="c-meta">Notes: ${pt.conditions || pt.allergies || "None"}</div>
             </div>
           </div>
         </div>`
@@ -284,9 +281,6 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .card-scan-sub { font-size: 6.5px; font-weight: 700; color: #334155; margin-top: 1mm; letter-spacing: 0.03em; text-align: center; }
     .c-name { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 2mm; }
     
-.c-meta { font-size: 7px; font-weight: 600; color: #1e293b; line-height: 1.25; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-info { min-width: 0; flex: 1; }
-
 .c-id { font-family: monospace; font-size: 10.5px; font-weight: 700; color: #059669; }
     @media print { .no-print { display: none; } }
   
@@ -1359,46 +1353,7 @@ return (
               </div>
 </form>
 
-                          <div className="flex flex-col sm:flex-row items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 p-2.5">
-                            <img
-                              src={`https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(
-                                typeof window !== "undefined"
-                                  ? `${window.location.origin}/?card=${encodeURIComponent(founderQrTargetId || cardId || "SS-DODA-000000")}`
-                                  : (founderQrTargetId || cardId || "SS-DODA-000000")
-                              )}`}
-                              alt={`QR code for ${founderQrTargetId || cardId || "patient card"}`}
-                              className="h-24 w-24 rounded-md bg-white p-1 shrink-0"
-                            />
-                            <div className="space-y-1 flex-1 min-w-0">
-                              <div className="font-semibold text-white truncate">
-                                QR ID: {founderQrTargetId || cardId || "Select or register a Card ID"}
-                              </div>
-                              <div className="text-[11px] text-slate-400 break-all">
-                                Scan target: {typeof window !== "undefined" ? `${window.location.origin}/?card=${founderQrTargetId || cardId || ""}` : (founderQrTargetId || cardId || "")}
-                              </div>
-                              <div className="flex flex-wrap gap-2 pt-1">
-                                <input
-                                  type="text"
-                                  value={founderQrTargetId || cardId}
-                                  onChange={(e) => {
-                                    const v = e.target.value.toUpperCase();
-                                    setFounderQrTargetId(v);
-                                    setCardId(v);
-                                  }}
-                                  placeholder="Card ID to generate QR"
-                                  className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white font-mono"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => window.print()}
-                                  className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-100 hover:bg-slate-700"
-                                >
-                                  Print QR Label
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                                                  </div>
                         Print Pending QR Sheet
                       </button>
 
