@@ -64,6 +64,8 @@ function useCleanLogoSrc(src = "/swasthya-saathi-logo.png") {
       }
     };
     img.src = src;
+
+
     return () => {
       active = false;
     };
@@ -297,6 +299,15 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   };
 
 const [auditLogs, setAuditLogs] = useState<any[]>([]);
+const [founderRegName, setFounderRegName] = useState<string>("");
+const [founderRegPhone, setFounderRegPhone] = useState<string>("");
+const [founderRegBlood, setFounderRegBlood] = useState<string>("O+");
+const [founderRegPin, setFounderRegPin] = useState<string>("1234");
+const [founderRegKitType, setFounderRegKitType] = useState<string>("both");
+const [founderRegCardId, setFounderRegCardId] = useState<string>("");
+const [founderRegBusy, setFounderRegBusy] = useState<boolean>(false);
+const [founderQrTargetId, setFounderQrTargetId] = useState<string>("");
+
 const [allReports, setAllReports] = useState<any[]>([]);
 
   async function lookupPatient(targetId: string) {
@@ -461,7 +472,66 @@ const [allReports, setAllReports] = useState<any[]>([]);
     setGlassBreakUnlocked(true);setStatusMessage("Emergency glass-break UNLOCKED & audit-logged for " + cardId);
   }
 
-  async function handleEnrollPilotPatient(e: React.FormEvent) {
+  async function handleFounderRegisterAndQr(e: React.FormEvent) {
+  e.preventDefault();
+  const cleanName = founderRegName.trim();
+  if (!cleanName) {
+    setStatusMessage("Enter patient full name to register.");
+    return;
+  }
+  const generatedId =
+    founderRegCardId.trim().toUpperCase() ||
+    `SS-DODA-${Math.floor(100000 + Math.random() * 900000)}`;
+  const cleanPin = (founderRegPin || "1234").trim();
+  const cleanPhone = founderRegPhone.trim();
+  const cleanBlood = (founderRegBlood || "O+").trim();
+
+  setFounderRegBusy(true);
+  try {
+    const payload: Record<string, any> = {
+      card_id: generatedId,
+      full_name: cleanName,
+      phone: cleanPhone,
+      blood_group: cleanBlood,
+      pin: cleanPin,
+      kit_type: founderRegKitType || "both",
+      fulfillment_status: "pending",
+      created_at: new Date().toISOString(),
+    };
+
+    const { data: insertedRow } = await supabase
+      .from("patients")
+      .insert(payload)
+      .select("*")
+      .maybeSingle();
+
+    const patientRecord = insertedRow || {
+      id: `founder-${Date.now()}`,
+      ...payload,
+    };
+
+    setAllPatients((prev: any[]) => [
+      patientRecord,
+      ...(Array.isArray(prev) ? prev : []),
+    ]);
+    setCardId(generatedId);
+    setFounderQrTargetId(generatedId);
+    setFounderRegName("");
+    setFounderRegPhone("");
+    setFounderRegCardId("");
+    setStatusMessage(`Registered ${cleanName} (${generatedId}) & generated QR.`);
+
+    if (typeof loadAdminConsoleData === "function") {
+      void loadAdminConsoleData();
+    }
+  } catch (err: any) {
+    setStatusMessage(err?.message || "Could not register patient from Founder Console.");
+  } finally {
+    setFounderRegBusy(false);
+  }
+}
+
+async function handleEnrollPilotPatient(e: React.FormEvent) {
     e.preventDefault();
     if (!fullName.trim() || !emergencyContact.trim()) {
       setStatusMessage("Full name and emergency contact are required.");
@@ -1186,6 +1256,113 @@ return (
                         onClick={() => printQrLabelSheet(true)}
                         className="rounded-lg border border-amber-500/50 bg-slate-900 px-2.5 py-1.5 text-amber-300 hover:bg-slate-800"
                       >
+                        <div className="rounded-xl border border-emerald-800/60 bg-slate-900/90 p-3 space-y-3 text-xs my-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <div className="font-semibold text-emerald-300">Founder Register &amp; Generate QR</div>
+                              <div className="text-[11px] text-slate-400">Register a patient profile and generate a scan/print QR for their Card ID.</div>
+                            </div>
+                            <span className="rounded bg-emerald-950 border border-emerald-800/70 px-2 py-0.5 text-[10px] text-emerald-300 font-mono">
+                              {(founderQrTargetId || cardId || "SS-DODA-000000")}
+                            </span>
+                          </div>
+
+                          <form onSubmit={handleFounderRegisterAndQr} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={founderRegName}
+                              onChange={(e) => setFounderRegName(e.target.value)}
+                              placeholder="Patient Full Name *"
+                              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                            />
+                            <input
+                              type="text"
+                              value={founderRegPhone}
+                              onChange={(e) => setFounderRegPhone(e.target.value)}
+                              placeholder="Phone Number"
+                              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                            />
+                            <input
+                              type="text"
+                              value={founderRegBlood}
+                              onChange={(e) => setFounderRegBlood(e.target.value)}
+                              placeholder="Blood Group (e.g. O+)"
+                              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                            />
+                            <input
+                              type="text"
+                              value={founderRegPin}
+                              onChange={(e) => setFounderRegPin(e.target.value)}
+                              placeholder="Patient PIN (min 4 chars)"
+                              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                            />
+                            <input
+                              type="text"
+                              value={founderRegCardId}
+                              onChange={(e) => setFounderRegCardId(e.target.value)}
+                              placeholder="Custom Card ID (optional, auto SS-DODA-...)"
+                              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                            />
+                            <select
+                              value={founderRegKitType}
+                              onChange={(e) => setFounderRegKitType(e.target.value)}
+                              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                            >
+                              <option value="both">Kit: Card + 1-inch Wristband</option>
+                              <option value="card">Kit: Printable Health Card</option>
+                              <option value="wristband">Kit: 1-inch Wristband Only</option>
+                            </select>
+                            <div className="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1">
+                              <button
+                                type="submit"
+                                disabled={founderRegBusy}
+                                className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                              >
+                                {founderRegBusy ? "Registering..." : "Register Patient & Generate QR"}
+                              </button>
+                            </div>
+                          </form>
+
+                          <div className="flex flex-col sm:flex-row items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 p-2.5">
+                            <img
+                              src={`https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(
+                                typeof window !== "undefined"
+                                  ? `${window.location.origin}/?card=${encodeURIComponent(founderQrTargetId || cardId || "SS-DODA-000000")}`
+                                  : (founderQrTargetId || cardId || "SS-DODA-000000")
+                              )}`}
+                              alt={`QR code for ${founderQrTargetId || cardId || "patient card"}`}
+                              className="h-24 w-24 rounded-md bg-white p-1 shrink-0"
+                            />
+                            <div className="space-y-1 flex-1 min-w-0">
+                              <div className="font-semibold text-white truncate">
+                                QR ID: {founderQrTargetId || cardId || "Select or register a Card ID"}
+                              </div>
+                              <div className="text-[11px] text-slate-400 break-all">
+                                Scan target: {typeof window !== "undefined" ? `${window.location.origin}/?card=${founderQrTargetId || cardId || ""}` : (founderQrTargetId || cardId || "")}
+                              </div>
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                <input
+                                  type="text"
+                                  value={founderQrTargetId || cardId}
+                                  onChange={(e) => {
+                                    const v = e.target.value.toUpperCase();
+                                    setFounderQrTargetId(v);
+                                    setCardId(v);
+                                  }}
+                                  placeholder="Card ID to generate QR"
+                                  className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-white font-mono"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => window.print()}
+                                  className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-100 hover:bg-slate-700"
+                                >
+                                  Print QR Label
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                         Print Pending QR Sheet
                       </button>
                       <button
