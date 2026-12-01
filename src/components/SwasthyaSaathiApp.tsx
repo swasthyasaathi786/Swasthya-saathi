@@ -2344,7 +2344,28 @@ return (
                         </div>
                       </div>
 
-                      <div className="max-h-64 overflow-y-auto space-y-2">
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+  <div className="rounded-lg border border-amber-800/60 bg-amber-950/30 p-2">
+    <div className="font-bold text-amber-300 text-sm">
+      {allPatients.filter((pt: any) => (pt.fulfillment_status || "pending") === "pending").length}
+    </div>
+    <div className="text-[10px] text-amber-200/80">Pending Kits</div>
+  </div>
+  <div className="rounded-lg border border-sky-800/60 bg-sky-950/30 p-2">
+    <div className="font-bold text-sky-300 text-sm">
+      {allPatients.filter((pt: any) => pt.fulfillment_status === "printed").length}
+    </div>
+    <div className="text-[10px] text-sky-200/80">Printed Kits</div>
+  </div>
+  <div className="rounded-lg border border-emerald-800/60 bg-emerald-950/30 p-2">
+    <div className="font-bold text-emerald-300 text-sm">
+      {allPatients.filter((pt: any) => pt.fulfillment_status === "delivered").length}
+    </div>
+    <div className="text-[10px] text-emerald-200/80">Delivered Kits</div>
+  </div>
+</div>
+
+<div className="max-h-64 overflow-y-auto space-y-2">
                         {allPatients
                           .filter((pt: any) => {
                             const status = pt.fulfillment_status || "pending";
