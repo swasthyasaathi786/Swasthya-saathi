@@ -283,21 +283,46 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     .c-id { font-family: monospace; font-size: 10.5px; font-weight: 700; color: #059669; }
     @media print { .no-print { display: none; } }
   
-.id-card, .card-header, .card-body, .card-qr-col, .card-info {
+.id-card {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
   color: #0f172a !important;
   background: #ffffff !important;
-  min-height: 72px;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-.id-card {
   border: 1.5px solid #0f172a !important;
   border-radius: 10px;
   padding: 10px 12px;
   margin-top: 10px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.card-header {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #0f172a !important;
+  margin-bottom: 6px;
+}
+.card-body {
+  display: flex !important;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #0f172a !important;
+}
+.card-qr-col, .card-info {
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #0f172a !important;
+}
+.card-info {
+  flex: 1;
+  font-size: 11px;
+  line-height: 1.45;
 }
 </style>
 </head>
