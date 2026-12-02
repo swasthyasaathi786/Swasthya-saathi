@@ -1166,6 +1166,16 @@ return (
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-1">
+                    {rep.public_url && (
+                      <a
+                        href={rep.public_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded border border-sky-500/50 bg-sky-950/60 px-2 py-0.5 text-[10px] font-semibold text-sky-300 underline hover:bg-sky-900/60"
+                      >
+                        Open
+                      </a>
+                    )}
                           {(["Professionally Verified", "Document Supported", "Self-Reported"] as const).map((tag) => (
                             <button
                               key={tag}
