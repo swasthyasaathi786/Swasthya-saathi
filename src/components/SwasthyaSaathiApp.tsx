@@ -1046,6 +1046,20 @@ return (
                 <span>Clinician Dashboard</span>
                 <span className="text-[10px] text-sky-400">VERIFY</span>
               </button>
+                      {(founderUnlocked || role === "founder") && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            setRole("founder");
+                            setPortalStage("portal");
+                          }}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-amber-300 hover:bg-slate-800"
+                        >
+                          <span>Admin Dashboard</span>
+                          <span className="text-[10px] text-amber-400">FOUNDER</span>
+                        </button>
+                      )}
             </div>
           )}
         </div>
