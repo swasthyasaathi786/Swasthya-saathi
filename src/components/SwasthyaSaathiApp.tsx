@@ -780,6 +780,17 @@ return (
             </div>
             <div className="pt-2 border-t border-slate-800/80 flex items-center justify-center gap-4 text-xs text-slate-400">
               <span>•</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("founder");
+                    setPortalStage("portal");
+                  }}
+                  className="text-amber-300 hover:underline"
+                >
+                  Founder / Admin Console
+                </button>
+                <span>•</span>
               <button
                 type="button"
                 onClick={() => {
@@ -1034,19 +1045,6 @@ return (
               >
                 <span>Clinician Dashboard</span>
                 <span className="text-[10px] text-sky-400">VERIFY</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setFounderUnlocked(false);
-                  setPinInput("");
-                  setFounderDashboardOpen(true);
-                }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-amber-300 hover:bg-slate-800"
-              >
-                <span>Founder Dashboard</span>
-                <span className="text-[10px] text-amber-400">PIN</span>
               </button>
             </div>
           )}
