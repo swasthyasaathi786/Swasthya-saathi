@@ -133,6 +133,25 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [founderDashboardOpen, setFounderDashboardOpen] = useState<boolean>(false);
   const [clinicianDashboardOpen, setClinicianDashboardOpen] = useState<boolean>(false);
+  const [founderAdminDashboardOpen, setFounderAdminDashboardOpen] = useState<boolean>(false);
+  const [founderAdminPinInput, setFounderAdminPinInput] = useState<string>("");
+  const [founderAdminUnlocked, setFounderAdminUnlocked] = useState<boolean>(false);
+  const [founderAdminError, setFounderAdminError] = useState<string>("");
+  const [adminRegName, setAdminRegName] = useState<string>("");
+  const [adminRegAge, setAdminRegAge] = useState<string>("");
+  const [adminRegBlood, setAdminRegBlood] = useState<string>("O+");
+  const [adminRegContact, setAdminRegContact] = useState<string>("");
+  const [adminRegPhone, setAdminRegPhone] = useState<string>("");
+  const [adminRegLocality, setAdminRegLocality] = useState<string>("");
+  const [adminRegAllergies, setAdminRegAllergies] = useState<string>("");
+  const [adminRegConditions, setAdminRegConditions] = useState<string>("");
+  const [adminRegKitType, setAdminRegKitType] = useState<string>("QR Card");
+  const [adminRegBusy, setAdminRegBusy] = useState<boolean>(false);
+  const [adminRegStatus, setAdminRegStatus] = useState<string>("");
+  const [adminQrCardId, setAdminQrCardId] = useState<string>("");
+  const [adminQrDataUrl, setAdminQrDataUrl] = useState<string>("");
+  const [adminQrTargetUrl, setAdminQrTargetUrl] = useState<string>("");
+  const [adminQrBusy, setAdminQrBusy] = useState<boolean>(false);
   const [reportProvenance, setReportProvenance] = useState<Record<string, { tag: ProvenanceTag; by: string; at: string }>>({});
   const getProvenanceBadge = (
     key: string,
@@ -1046,20 +1065,19 @@ return (
                 <span>Clinician Dashboard</span>
                 <span className="text-[10px] text-sky-400">VERIFY</span>
               </button>
-                      {(founderUnlocked || role === "founder") && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMenuOpen(false);
-                            setRole("founder");
-                            setPortalStage("portal");
-                          }}
-                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-amber-300 hover:bg-slate-800"
-                        >
-                          <span>Admin Dashboard</span>
-                          <span className="text-[10px] text-amber-400">FOUNDER</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          if (founderUnlocked) setFounderAdminUnlocked(true);
+                          setFounderAdminError("");
+                          setFounderAdminDashboardOpen(true);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-amber-300 hover:bg-slate-800"
+                      >
+                        <span>Admin Dashboard</span>
+                        <span className="text-[10px] text-amber-400">FOUNDER</span>
+                      </button>
             </div>
           )}
         </div>
@@ -1449,7 +1467,275 @@ return (
             </div>
           )}
 
-        {/* About Us & Contact Us Modal */}
+        {/* FOUNDER_ADMIN_DASHBOARD_MODAL */}
+      {founderAdminDashboardOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-amber-500/40 bg-slate-900 p-5 text-slate-100 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                  Founders Only
+                </div>
+                <h2 className="text-lg font-bold text-white">Admin Dashboard</h2>
+                <p className="text-xs text-slate-400">
+                  Patient registration and QR code generation
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFounderAdminDashboardOpen(false)}
+                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              >
+                Close
+              </button>
+            </div>
+
+            {!(founderAdminUnlocked || founderUnlocked) ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (founderAdminPinInput.trim() === FOUNDER_PIN) {
+                    setFounderAdminUnlocked(true);
+                    setFounderAdminError("");
+                    setFounderAdminPinInput("");
+                  } else {
+                    setFounderAdminError("Invalid Founder PIN.");
+                  }
+                }}
+                className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4"
+              >
+                <div className="text-xs font-semibold text-amber-300">
+                  Founder Verification Required
+                </div>
+                <input
+                  type="password"
+                  value={founderAdminPinInput}
+                  onChange={(e) => setFounderAdminPinInput(e.target.value)}
+                  placeholder="Enter Founder PIN"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                />
+                {founderAdminError && (
+                  <p className="text-xs text-rose-400">{founderAdminError}</p>
+                )}
+                <button
+                  type="submit"
+                  className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-500"
+                >
+                  Unlock Admin Dashboard
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-5">
+                {/* 1. Patient Registration */}
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!adminRegName.trim() || !adminRegContact.trim()) {
+                      setAdminRegStatus("Please enter patient full name and emergency contact.");
+                      return;
+                    }
+                    setAdminRegBusy(true);
+                    setAdminRegStatus("");
+                    try {
+                      const randomNum = Math.floor(100000 + Math.random() * 900000);
+                      const generatedId = "SS-DODA-" + randomNum;
+                      const { error } = await supabase.from("patients").insert({
+                        card_id: generatedId,
+                        full_name: adminRegName.trim(),
+                        age: adminRegAge ? parseInt(adminRegAge, 10) : null,
+                        blood_group: adminRegBlood,
+                        emergency_contact: adminRegContact.trim(),
+                        allergies: adminRegAllergies.trim() || "None reported",
+                        chronic_conditions: adminRegConditions.trim() || "None reported",
+                        kit_type: adminRegKitType,
+                        fulfillment_status: "pending",
+                        phone: adminRegPhone.trim() || null,
+                        locality: adminRegLocality.trim() || null,
+                      });
+                      if (error) {
+                        setAdminRegStatus("Registration failed: " + error.message);
+                        return;
+                      }
+                      setAdminQrCardId(generatedId);
+                      const origin = typeof window !== "undefined" ? window.location.origin : "";
+                      const scanUrl = origin ? `${origin}/?card=${encodeURIComponent(generatedId)}` : generatedId;
+                      setAdminQrTargetUrl(scanUrl);
+                      const QRCodeLib = (await import("qrcode")).default;
+                      const dataUrl = await QRCodeLib.toDataURL(scanUrl, { width: 220, margin: 1 });
+                      setAdminQrDataUrl(dataUrl);
+                      setAdminRegStatus(`Registered ${generatedId} (${adminRegName.trim()}).`);
+                      setAdminRegName("");
+                      setAdminRegAge("");
+                      setAdminRegContact("");
+                      setAdminRegPhone("");
+                      setAdminRegLocality("");
+                      setAdminRegAllergies("");
+                      setAdminRegConditions("");
+                    } catch (err: any) {
+                      setAdminRegStatus("Registration error: " + (err?.message || "Unknown error"));
+                    } finally {
+                      setAdminRegBusy(false);
+                    }
+                  }}
+                  className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4"
+                >
+                  <div className="text-sm font-semibold text-white">Patient Registration</div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={adminRegName}
+                      onChange={(e) => setAdminRegName(e.target.value)}
+                      placeholder="Full Name *"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="number"
+                      value={adminRegAge}
+                      onChange={(e) => setAdminRegAge(e.target.value)}
+                      placeholder="Age"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <select
+                      value={adminRegBlood}
+                      onChange={(e) => setAdminRegBlood(e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    >
+                      {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => (
+                        <option key={bg} value={bg}>
+                          Blood Group: {bg}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      value={adminRegContact}
+                      onChange={(e) => setAdminRegContact(e.target.value)}
+                      placeholder="Emergency Contact *"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={adminRegPhone}
+                      onChange={(e) => setAdminRegPhone(e.target.value)}
+                      placeholder="Phone"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={adminRegLocality}
+                      onChange={(e) => setAdminRegLocality(e.target.value)}
+                      placeholder="Locality / Area"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={adminRegAllergies}
+                      onChange={(e) => setAdminRegAllergies(e.target.value)}
+                      placeholder="Allergies"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={adminRegConditions}
+                      onChange={(e) => setAdminRegConditions(e.target.value)}
+                      placeholder="Chronic Conditions"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <select
+                      value={adminRegKitType}
+                      onChange={(e) => setAdminRegKitType(e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"
+                    >
+                      <option value="QR Card">QR Card</option>
+                      <option value="Wristband">Wristband</option>
+                      <option value="Combo Kit">Combo Kit</option>
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={adminRegBusy}
+                      className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {adminRegBusy ? "Registering..." : "Register Patient"}
+                    </button>
+                  </div>
+                  {adminRegStatus && (
+                    <p className="text-xs text-emerald-300">{adminRegStatus}</p>
+                  )}
+                </form>
+
+                {/* 2. QR Code Generation */}
+                <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                  <div className="text-sm font-semibold text-white">QR Code Generation</div>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      value={adminQrCardId}
+                      onChange={(e) => setAdminQrCardId(e.target.value)}
+                      placeholder="Card ID (e.g. SS-DODA-124485)"
+                      className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={adminQrBusy}
+                      onClick={async () => {
+                        const cleanId = adminQrCardId.trim();
+                        if (!cleanId) {
+                          setAdminRegStatus("Enter a Card ID to generate a QR code.");
+                          return;
+                        }
+                        setAdminQrBusy(true);
+                        try {
+                          const origin = typeof window !== "undefined" ? window.location.origin : "";
+                          const scanUrl = origin ? `${origin}/?card=${encodeURIComponent(cleanId)}` : cleanId;
+                          setAdminQrTargetUrl(scanUrl);
+                          const QRCodeLib = (await import("qrcode")).default;
+                          const dataUrl = await QRCodeLib.toDataURL(scanUrl, { width: 220, margin: 1 });
+                          setAdminQrDataUrl(dataUrl);
+                          setAdminRegStatus(`Generated QR code for ${cleanId}.`);
+                        } catch (err: any) {
+                          setAdminRegStatus("QR generation failed: " + (err?.message || "Unknown error"));
+                        } finally {
+                          setAdminQrBusy(false);
+                        }
+                      }}
+                      className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-50"
+                    >
+                      {adminQrBusy ? "Generating..." : "Generate QR"}
+                    </button>
+                  </div>
+
+                  {adminQrDataUrl && (
+                    <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
+                      <img
+                        src={adminQrDataUrl}
+                        alt={`QR Code for ${adminQrCardId}`}
+                        className="h-44 w-44 rounded-lg bg-white p-2"
+                      />
+                      <div className="text-xs font-semibold text-white">{adminQrCardId}</div>
+                      {adminQrTargetUrl && (
+                        <div className="max-w-full truncate text-[11px] text-slate-400">
+                          {adminQrTargetUrl}
+                        </div>
+                      )}
+                      <a
+                        href={adminQrDataUrl}
+                        download={`${adminQrCardId || "swasthya-saathi-qr"}.png`}
+                        className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-700"
+                      >
+                        Download QR PNG
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* About Us & Contact Us Modal */}
         {infoModal !== null && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
             <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-2xl space-y-4">
