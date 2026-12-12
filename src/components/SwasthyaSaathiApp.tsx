@@ -118,6 +118,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [qrScanPrompt, setQrScanPrompt] = useState<boolean>(false);
   const [patientLoginId, setPatientLoginId] = useState<string>("");
   const [patientLoginPin, setPatientLoginPin] = useState<string>("");
+  const [selfRegPin, setSelfRegPin] = useState<string>("");
+  const [adminRegPin, setAdminRegPin] = useState<string>("");
   const [newPatientPin, setNewPatientPin] = useState<string>("");
   const [savingPatientPin, setSavingPatientPin] = useState<boolean>(false);
   const [patientAuthenticated, setPatientAuthenticated] = useState<boolean>(false);
@@ -981,7 +983,15 @@ return (
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  if (!fullName.trim() || !emergencyContact.trim()) {
+    if (!fullName.trim() || !emergencyContact.trim()) {
+      setStatusMessage("Please enter Full Name and Emergency Contact.");
+      return;
+    }
+    if (selfRegPin.trim().length < 4) {
+      setStatusMessage("Please set a Patient Access PIN/Password (minimum 4 characters).");
+      return;
+    }
+    if (false) {
                     setStatusMessage("Please enter Full Name and Emergency Contact.");
                     return;
                   }
@@ -1005,7 +1015,8 @@ return (
                     return;
                   }
                   setCardId(generatedId);
-                  setSelfRegMode(false);
+      setSelfRegPin("");
+      setSelfRegMode(false);
                   setRole("patient");
                 setQrScanPrompt(false);
                   setPortalStage("portal");
@@ -1027,6 +1038,7 @@ return (
                 <input type="text" value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} placeholder="Emergency Contact *" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
                 <input type="text" value={allergies} onChange={(e) => setAllergies(e.target.value)} placeholder="Allergies (optional)" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
                 <input type="text" value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Chronic Conditions (optional)" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+              <input type="password" value={selfRegPin} onChange={(e) => setSelfRegPin(e.target.value)} placeholder="Set Patient Access PIN / Password (min 4 chars) *" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <span className="text-slate-400">Kit Type:</span>
                   {(["card", "wristband", "both"] as const).map((k) => (
@@ -1599,7 +1611,11 @@ return (
                       setAdminRegStatus("Please enter patient full name and emergency contact.");
                       return;
                     }
-                    setAdminRegBusy(true);
+    if (adminRegPin.trim() && adminRegPin.trim().length < 4) {
+      setAdminRegStatus("Patient Access PIN/Password must be at least 4 characters (or leave blank).");
+      return;
+    }
+    setAdminRegBusy(true);
                     setAdminRegStatus("");
                     try {
                       const randomNum = Math.floor(100000 + Math.random() * 900000);
@@ -1615,13 +1631,15 @@ return (
                         kit_type: adminRegKitType,
                         fulfillment_status: "pending",
                         phone: adminRegPhone.trim() || null,
-                        locality: adminRegLocality.trim() || null,
+          locality: adminRegLocality.trim() || null,
+          access_pin: adminRegPin.trim() || null,
                       });
                       if (error) {
                         setAdminRegStatus("Registration failed: " + error.message);
                         return;
                       }
                       setAdminQrCardId(generatedId);
+        setAdminRegPin("");
                       const origin = typeof window !== "undefined" ? window.location.origin : "";
                       const scanUrl = origin ? `${origin}/?card=${encodeURIComponent(generatedId)}` : generatedId;
                       setAdminQrTargetUrl(scanUrl);
@@ -1706,6 +1724,13 @@ return (
                       placeholder="Chronic Conditions"
                       className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
                     />
+                  <input
+                    type="password"
+                    value={adminRegPin}
+                    onChange={(e) => setAdminRegPin(e.target.value)}
+                    placeholder="Patient Access PIN (min 4 chars, optional)"
+                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                  />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <select
