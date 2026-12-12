@@ -118,6 +118,8 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [qrScanPrompt, setQrScanPrompt] = useState<boolean>(false);
   const [patientLoginId, setPatientLoginId] = useState<string>("");
   const [patientLoginPin, setPatientLoginPin] = useState<string>("");
+  const [newPatientPin, setNewPatientPin] = useState<string>("");
+  const [savingPatientPin, setSavingPatientPin] = useState<boolean>(false);
   const [patientAuthenticated, setPatientAuthenticated] = useState<boolean>(false);
   const [consentBloodGroup, setConsentBloodGroup] = useState<boolean>(true);
   const [consentAllergies, setConsentAllergies] = useState<boolean>(true);
@@ -442,23 +444,86 @@ const [allReports, setAllReports] = useState<any[]>([]);
     }
   }
 
-  async function handlePatientLogin(e: React.FormEvent) {
+async function handlePatientLogin(e: React.FormEvent) {
     e.preventDefault();
     const targetId = (patientLoginId || cardId).trim().toUpperCase();
-    if (!targetId || patientLoginPin.trim().length < 4) {
-      setStatusMessage("Enter Patient Card ID and at least a 4-digit access PIN to log in.");
+    const enteredPin = patientLoginPin.trim();
+    if (!targetId || enteredPin.length < 4) {
+      setStatusMessage("Enter Patient Card ID and at least a 4-character access PIN/password to log in.");
       return;
     }
+
+    const { data: authRow, error: authErr } = await supabase
+      .from("patients")
+      .select("card_id, access_pin")
+      .eq("card_id", targetId)
+      .maybeSingle();
+
+    if (authErr || !authRow) {
+      setStatusMessage(`No patient record found for ${targetId}.`);
+      return;
+    }
+
+    const savedPin = (authRow.access_pin || "").trim();
+    let firstTimeSetup = false;
+
+    if (!savedPin) {
+      const { error: setPinErr } = await supabase
+        .from("patients")
+        .update({ access_pin: enteredPin })
+        .eq("card_id", targetId);
+
+      if (setPinErr) {
+        setStatusMessage(`Could not set initial PIN: ${setPinErr.message}`);
+        return;
+      }
+      firstTimeSetup = true;
+    } else if (savedPin !== enteredPin) {
+      setStatusMessage("Incorrect Patient PIN or password. Please try again.");
+      return;
+    }
+
     setCardId(targetId);
     await lookupPatient(targetId);
     await loadPatientReports(targetId);
     setPatientAuthenticated(true);
+    setNewPatientPin("");
     setEditBloodGroup((patient?.blood_group || bloodGroup || "").trim());
     setEditAllergies((patient?.allergies || allergies || "").trim());
     setEditMedications((patient?.medications || medications || "").trim());
-    setEditConditions((patient?.chronic_conditions || conditions || "").trim());
     setEditEmergencyContact((patient?.emergency_contact || emergencyContact || "").trim());
-    setStatusMessage(`Patient session verified for ${targetId}. You can now edit details and upload reports.`);
+    setStatusMessage(
+      firstTimeSetup
+        ? `Personal PIN/password set and verified for ${targetId}.`
+        : `Patient session verified for ${targetId}. You can now edit details and upload reports.`
+    );
+  }
+
+  async function handleUpdatePatientPin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!patientAuthenticated) {
+      setStatusMessage("Please log in as the patient first.");
+      return;
+    }
+    const nextPin = newPatientPin.trim();
+    if (nextPin.length < 4) {
+      setStatusMessage("New PIN/password must be at least 4 characters.");
+      return;
+    }
+    const targetId = cardId.trim().toUpperCase();
+    setSavingPatientPin(true);
+    const { error } = await supabase
+      .from("patients")
+      .update({ access_pin: nextPin })
+      .eq("card_id", targetId);
+    setSavingPatientPin(false);
+    if (error) {
+      setStatusMessage(`Failed to update PIN/password: ${error.message}`);
+      return;
+    }
+    setPatientLoginPin(nextPin);
+    setNewPatientPin("");
+    setStatusMessage(`Updated personal access PIN/password for ${targetId}.`);
   }
 
   async function handleSavePatientDetails(e: React.FormEvent) {
@@ -2056,7 +2121,7 @@ return (
                       type="password"
                       value={patientLoginPin}
                       onChange={(e) => setPatientLoginPin(e.target.value)}
-                      placeholder="Patient Access PIN (min 4 chars)"
+                      placeholder="Patient PIN or Password (min 4 chars)"
                       className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
                     />
                   </div>
@@ -2085,6 +2150,22 @@ return (
                       Log Out
                     </button>
                   </div>
+                  <form onSubmit={handleUpdatePatientPin} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
+                    <input
+                      type="password"
+                      value={newPatientPin}
+                      onChange={(e) => setNewPatientPin(e.target.value)}
+                      placeholder="New PIN or Password (min 4 chars)"
+                      className="flex-1 min-w-[180px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingPatientPin}
+                      className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
+                    >
+                      {savingPatientPin ? "Updating..." : "Change PIN / Password"}
+                    </button>
+                  </form>
 
                   <form onSubmit={handleSavePatientDetails} className="space-y-2.5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
