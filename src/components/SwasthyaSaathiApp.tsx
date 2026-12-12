@@ -336,10 +336,6 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   font-size: 11px;
   line-height: 1.45;
 }
-@media print { .no-print { display: none !important; } }
-.print-bar { position: sticky; top: 0; z-index: 50; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
-.print-btn { background: #10b981; color: #ffffff; border: 0; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
-.print-btn:hover { background: #059669; }
 </style>
 </head>
 <body>
@@ -348,8 +344,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
 <h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
   
         ${cardHtml}
-      <div class="print-bar no-print"><button type="button" class="print-btn" onclick="window.print()">Print</button></div>
-</body>
+      </body>
 </html>`);
     win.document.close();
   };
@@ -789,11 +784,303 @@ return (
                 className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3.5 text-sm font-semibold text-white transition"
               >
                 Register &amp; Log In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRole("patient");
+                setQrScanPrompt(false);
+                  setPortalStage("portal");
+                }}
+                className="w-full rounded-2xl border border-slate-700 bg-slate-950 hover:bg-slate-800 px-5 py-3.5 text-sm font-semibold text-emerald-300 transition"
+              >
+                Scan / Lookup QR ID
+              </button>
+            </div>
+            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-center gap-4 text-xs text-slate-400">
+              <span>•</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("founder");
+                    setPortalStage("portal");
+                  }}
+                  className="text-amber-300 hover:underline"
+                >
+                  Founder / Admin Console
+                </button>
+                <span>•</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setContactSent(false);
+                  setInfoModal("about");
+                }}
+                className="text-slate-300 hover:text-emerald-300 hover:underline"
+              >
+                About Us
+              </button>
+              <span>•</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setContactSent(false);
+                  setInfoModal("contact");
+                }}
+                className="text-slate-300 hover:text-emerald-300 hover:underline"
+              >
+                Contact Us
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {portalStage === "auth" && (
+        <section className="flex-1 flex items-center justify-center p-4 md:p-6">
+          <div className="max-w-lg w-full rounded-3xl border border-slate-800 bg-slate-900 p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img
+                  src={appLogoSrc}
+                  alt="Swasthya Saathi"
+                  className="w-10 h-10 rounded-xl p-1 bg-[#064e3b] bg-white object-contain"
+                />
+                <div>
+                  <div className="text-xs text-emerald-400 font-semibold">Account Portal</div>
+                  <h2 className="text-lg font-bold text-white">Register &amp; Log In</h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPortalStage("welcome")}
+                className="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+              >
+                ← Welcome
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+              <button
+                type="button"
+                onClick={() => setSelfRegMode(false)}
+                className={!selfRegMode ? "py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold" : "py-2 rounded-lg text-slate-400 text-xs font-semibold"}
+              >
+                Log In (Patient ID)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelfRegMode(true)}
+                className={selfRegMode ? "py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold" : "py-2 rounded-lg text-slate-400 text-xs font-semibold"}
+              >
+                New Patient Register
+              </button>
+            </div>
+
+            {statusMessage && (
+              <div className="rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-300">
+                {statusMessage}
+              </div>
+            )}
+
+            {!selfRegMode ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await lookupPatient(cardId);
+                  setRole("patient");
+                setQrScanPrompt(false);
+                  setPortalStage("portal");
+                }}
+                className="space-y-3"
+              >
+                <label className="block text-xs text-slate-400">
+                  Enter Your Swasthya Saathi Patient ID
+                </label>
+                <input
+                  type="text"
+                  value={cardId}
+                  onChange={(e) => setCardId(e.target.value)}
+                  placeholder="e.g., SS-DODA-798331"
+                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white uppercase"
+                />
+                <button
+                  type="submit"
+                  disabled={loadingRecord}
+                  className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-semibold text-white"
+                >
+                  {loadingRecord ? "Logging in..." : "Log In & Open Health Portal →"}
+                </button>
+              </form>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!fullName.trim() || !emergencyContact.trim()) {
+                    setStatusMessage("Please enter Full Name and Emergency Contact.");
+                    return;
+                  }
+                  const randomNum = Math.floor(100000 + Math.random() * 900000);
+                  const generatedId = "SS-DODA-" + randomNum;
+                  const { error } = await supabase.from("patients").insert({
+                    card_id: generatedId,
+                    full_name: fullName.trim(),
+                    age: age ? parseInt(age, 10) : null,
+                    blood_group: bloodGroup,
+                    emergency_contact: emergencyContact.trim(),
+                    allergies: allergies.trim() || "None reported",
+                    chronic_conditions: conditions.trim() || "None reported",
+                    kit_type: kitType,
+                    fulfillment_status: "pending",
+                    phone: phone.trim() || null,
+                    locality: locality.trim() || null
+                  });
+                  if (error) {
+                    setStatusMessage("Registration failed: " + error.message);
+                    return;
+                  }
+                  setCardId(generatedId);
+                  setSelfRegMode(false);
+                  setRole("patient");
+                setQrScanPrompt(false);
+                  setPortalStage("portal");
+                  setStatusMessage("Registered " + generatedId + " and queued kit (" + kitType + ").");
+                  await lookupPatient(generatedId);
+                  await loadAdminConsoleData();
+                }}
+                className="space-y-2.5 text-xs"
+              >
+                <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full Name *" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                  <input type="text" value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)} placeholder="Blood Group (e.g., O+)" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone Number" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                  <input type="text" value={locality} onChange={(e) => setLocality(e.target.value)} placeholder="Locality (e.g., Doda)" className="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                </div>
+                <input type="text" value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} placeholder="Emergency Contact *" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <input type="text" value={allergies} onChange={(e) => setAllergies(e.target.value)} placeholder="Allergies (optional)" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <input type="text" value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Chronic Conditions (optional)" className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white" />
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-slate-400">Kit Type:</span>
+                  {(["card", "wristband", "both"] as const).map((k) => (
+                    <button key={k} type="button" onClick={() => setKitType(k)} className={kitType === k ? "px-2.5 py-1 rounded-lg bg-emerald-600 text-white capitalize" : "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 capitalize"}>
+                      {k}
+                    </button>
+                  ))}
+                </div>
+                <button type="submit" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 font-semibold text-white">
+                  Register &amp; Open Health Portal →
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
+      )}
+
+        {null}
+        {/* Upper-Left Navigation Menu */}
+        <div className="fixed top-4 left-4 z-40">
+          <button
+            type="button"
+            aria-label="Open menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/95 text-lg font-bold text-slate-100 shadow-lg hover:border-emerald-400 hover:text-emerald-300"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              className="h-5 w-5"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
           </button>
+
+          {menuOpen && (
+            <div className="mt-2 w-48 rounded-2xl border border-slate-700 bg-slate-900 p-1.5 text-xs text-slate-100 shadow-2xl space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSelfRegMode(false);
+                  setPatientAuthenticated(false);
+                  switchAccessMode("patient");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>Log In</span>
+                <span className="text-[10px] text-emerald-400">Patient</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSelfRegMode(true);
+                  setPatientAuthenticated(false);
+                  switchAccessMode("patient");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>Sign Up</span>
+                <span className="text-[10px] text-sky-400">New ID</span>
+              </button>
+              <div className="my-1 border-t border-slate-800" />
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setContactSent(false);
+                  setInfoModal("about");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>About Us</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setContactSent(false);
+                  setInfoModal("contact");
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-800"
+              >
+                <span>Contact Us</span>
+              </button>
+              <div className="my-1 border-t border-slate-800" />
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setClinicianDashboardOpen(true);
+                }}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-sky-300 hover:bg-slate-800"
+              >
+                <span>Clinician Dashboard</span>
+                <span className="text-[10px] text-sky-400">VERIFY</span>
+              </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          if (founderUnlocked) setFounderAdminUnlocked(true);
+                          setFounderAdminError("");
+                          setFounderAdminDashboardOpen(true);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-amber-300 hover:bg-slate-800"
+                      >
+                        <span>Admin Dashboard</span>
+                        <span className="text-[10px] text-amber-400">FOUNDER</span>
+                      </button>
+            </div>
+          )}
         </div>
-      </div>
-    </section>
-        )}
 
         {/* Dedicated Healthcare Professional / Clinician Dashboard */}
         {clinicianDashboardOpen && (
