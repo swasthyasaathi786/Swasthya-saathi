@@ -2062,7 +2062,15 @@ return (
         <section className="mx-auto my-4 w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100 shadow-lg space-y-4">
           {qrScanPrompt && (
             <div className="rounded-xl border border-emerald-500/50 bg-slate-950 p-4 space-y-3">
-              <div>
+              {patient?.card_blocked ? (
+            <div className="rounded-2xl border border-rose-500/50 bg-rose-950/30 p-5 text-center space-y-2">
+              <div className="text-base font-bold text-rose-200">Card Blocked</div>
+              <p className="text-xs text-rose-100/80">
+                Card <span className="font-mono font-semibold">{patient.card_id}</span> is blocked (Lost / Stolen). Patient Access, Role-Based Access, and Emergency Glass-Break are disabled until unblocked.
+              </p>
+            </div>
+          ) : (
+<div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
                   QR Code Scanned • {cardId}
                 </p>
@@ -2073,6 +2081,7 @@ return (
                   Select how you need to access this health record:
                 </p>
               </div>
+          )}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
