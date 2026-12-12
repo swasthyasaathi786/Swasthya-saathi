@@ -21,6 +21,7 @@ import { supabase } from "@/lib/supabaseClient";
 type RoleMode = "patient" | "clinician" | "emergency" | "founder";
 
 interface PatientRecord {
+  card_blocked?: boolean | null;
   card_id: string;
   full_name: string;
   age: number | null;
@@ -122,6 +123,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [adminRegPin, setAdminRegPin] = useState<string>("");
   const [newPatientPin, setNewPatientPin] = useState<string>("");
   const [savingPatientPin, setSavingPatientPin] = useState<boolean>(false);
+  const [blockingCard, setBlockingCard] = useState<boolean>(false);
   const [patientAuthenticated, setPatientAuthenticated] = useState<boolean>(false);
   const [consentBloodGroup, setConsentBloodGroup] = useState<boolean>(true);
   const [consentAllergies, setConsentAllergies] = useState<boolean>(true);
@@ -385,7 +387,11 @@ const [allReports, setAllReports] = useState<any[]>([]);
       setPatient(null);
     } else {
       setPatient(data);
-      setStatusMessage("Loaded record for " + data.full_name + " (" + cleanId + ")");
+      if (data.card_blocked) {
+        setStatusMessage("ALERT: Card " + cleanId + " is BLOCKED (Reported Lost or Stolen).");
+      } else {
+        setStatusMessage("Loaded record for " + data.full_name + " (" + cleanId + ")");
+      }
     }
   }
 
@@ -553,6 +559,30 @@ async function handlePatientLogin(e: React.FormEvent) {
     }
     await lookupPatient(targetId);
     setStatusMessage("Patient details and emergency consent preferences updated.");
+  }
+
+  async function handleToggleCardBlock() {
+    if (!patient?.card_id) return;
+    const nextBlocked = !Boolean(patient.card_blocked);
+    if (nextBlocked && !window.confirm("Block this Swasthya Saathi card/wristband due to loss or theft? Public QR scans will be disabled until unblocked.")) {
+      return;
+    }
+    setBlockingCard(true);
+    const { error } = await supabase
+      .from("patients")
+      .update({ card_blocked: nextBlocked })
+      .eq("card_id", patient.card_id);
+    setBlockingCard(false);
+    if (error) {
+      setStatusMessage("Failed to update card block status: " + error.message);
+      return;
+    }
+    setPatient({ ...patient, card_blocked: nextBlocked });
+    setStatusMessage(
+      nextBlocked
+        ? "Card BLOCKED (Lost/Stolen). Public QR access is now disabled."
+        : "Card UNBLOCKED. Normal QR access restored."
+    );
   }
 
   async function handleUnlockGlassBreak() {
@@ -2191,6 +2221,35 @@ return (
                       {savingPatientPin ? "Updating..." : "Change PIN / Password"}
                     </button>
                   </form>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-950/20 px-3 py-2.5 text-xs">
+                <div>
+                  <span className="font-semibold text-rose-200">
+                    Card Status: {patient?.card_blocked ? "BLOCKED (Lost / Stolen)" : "Active"}
+                  </span>
+                  <p className="text-[11px] text-slate-400">
+                    {patient?.card_blocked
+                      ? "Public QR scans are locked until you unblock this card."
+                      : "Lost or stolen card/wristband? Block immediately to protect your profile."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleCardBlock}
+                  disabled={blockingCard}
+                  className={
+                    patient?.card_blocked
+                      ? "rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
+                      : "rounded-lg border border-rose-500/50 bg-rose-600/25 px-3 py-1.5 font-semibold text-rose-200 hover:bg-rose-600/40 disabled:opacity-50"
+                  }
+                >
+                  {blockingCard
+                    ? "Updating..."
+                    : patient?.card_blocked
+                    ? "Unblock Card"
+                    : "Block Card (Lost / Stolen)"}
+                </button>
+              </div>
 
                   <form onSubmit={handleSavePatientDetails} className="space-y-2.5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
