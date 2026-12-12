@@ -78,7 +78,7 @@ type ProvenanceTag = "Professionally Verified" | "Document Supported" | "Self-Re
 export default function SwasthyaSaathiApp() {
   const [portalStage, setPortalStage] = React.useState<"welcome" | "auth" | "portal">("welcome");
   const [role, setRole] = useState<RoleMode>("patient");
-  const [cardId, setCardId] = useState("SS-DODA-124485");
+  const [cardId, setCardId] = useState("SS-JK-124485");
   const [patient, setPatient] = useState<PatientRecord | null>(null);
   const [loadingRecord, setLoadingRecord] = useState(false);
 
@@ -397,7 +397,7 @@ const [allReports, setAllReports] = useState<any[]>([]);
       setQrScanPrompt(true);
       lookupPatient(scannedId);
     } else {
-      lookupPatient("SS-DODA-124485");
+      lookupPatient("SS-JK-124485");
     }
   }, []);
 
@@ -599,7 +599,7 @@ async function handlePatientLogin(e: React.FormEvent) {
   }
   const generatedId =
     founderRegCardId.trim().toUpperCase() ||
-    `SS-DODA-${Math.floor(100000 + Math.random() * 900000)}`;
+    `SS-JK-${Math.floor(100000 + Math.random() * 900000)}`;
   const cleanPin = (founderRegPin || "1234").trim();
   const cleanPhone = founderRegPhone.trim();
   const cleanBlood = (founderRegBlood || "O+").trim();
@@ -656,7 +656,7 @@ async function handleEnrollPilotPatient(e: React.FormEvent) {
       return;
     }
     const randomNum = Math.floor(100000 + Math.random() * 900000);
-    const newCardId = "SS-DODA-" + randomNum;
+    const newCardId = "SS-JK-" + randomNum;
 
     const { error } = await supabase.from("patients").insert({
       card_id: newCardId,
@@ -968,7 +968,7 @@ return (
                   type="text"
                   value={cardId}
                   onChange={(e) => setCardId(e.target.value)}
-                  placeholder="e.g., SS-DODA-798331"
+                  placeholder="e.g., SS-JK-798331"
                   className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white uppercase"
                 />
                 <button
@@ -996,7 +996,7 @@ return (
                     return;
                   }
                   const randomNum = Math.floor(100000 + Math.random() * 900000);
-                  const generatedId = "SS-DODA-" + randomNum;
+                  const generatedId = "SS-JK-" + randomNum;
                   const { error } = await supabase.from("patients").insert({
                     card_id: generatedId,
                     full_name: fullName.trim(),
@@ -1186,7 +1186,7 @@ return (
                   type="text"
                   value={cardId}
                   onChange={(e) => setCardId(e.target.value.toUpperCase())}
-                  placeholder="Patient Card / QR ID (e.g. SS-DODA-124485)"
+                  placeholder="Patient Card / QR ID (e.g. SS-JK-124485)"
                   className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white font-mono"
                 />
                 <input
@@ -1619,7 +1619,7 @@ return (
                     setAdminRegStatus("");
                     try {
                       const randomNum = Math.floor(100000 + Math.random() * 900000);
-                      const generatedId = "SS-DODA-" + randomNum;
+                      const generatedId = "SS-JK-" + randomNum;
                       const { error } = await supabase.from("patients").insert({
                         card_id: generatedId,
                         full_name: adminRegName.trim(),
@@ -1763,7 +1763,7 @@ return (
                       type="text"
                       value={adminQrCardId}
                       onChange={(e) => setAdminQrCardId(e.target.value)}
-                      placeholder="Card ID (e.g. SS-DODA-124485)"
+                      placeholder="Card ID (e.g. SS-JK-124485)"
                       className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
                     />
                     <button
@@ -2139,7 +2139,7 @@ return (
                       type="text"
                       value={patientLoginId || cardId}
                       onChange={(e) => setPatientLoginId(e.target.value)}
-                      placeholder="Patient Card ID (e.g. SS-DODA-124485)"
+                      placeholder="Patient Card ID (e.g. SS-JK-124485)"
                       className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
                     />
                     <input
