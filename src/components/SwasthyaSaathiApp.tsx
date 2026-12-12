@@ -145,7 +145,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [adminRegLocality, setAdminRegLocality] = useState<string>("");
   const [adminRegAllergies, setAdminRegAllergies] = useState<string>("");
   const [adminRegConditions, setAdminRegConditions] = useState<string>("");
-  const [adminRegKitType, setAdminRegKitType] = useState<string>("QR Card");
+  const [adminRegKitType, setAdminRegKitType] = useState<string>("card");
   const [adminRegBusy, setAdminRegBusy] = useState<boolean>(false);
   const [adminRegStatus, setAdminRegStatus] = useState<string>("");
   const [adminQrCardId, setAdminQrCardId] = useState<string>("");
@@ -1648,9 +1648,9 @@ return (
                       onChange={(e) => setAdminRegKitType(e.target.value)}
                       className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"
                     >
-                      <option value="QR Card">QR Card</option>
-                      <option value="Wristband">Wristband</option>
-                      <option value="Combo Kit">Combo Kit</option>
+                      <option value="card">Only QR Card</option>
+                      <option value="wristband">Only Wristband</option>
+                      <option value="both">Both (QR Card + Wristband)</option>
                     </select>
                     <button
                       type="submit"
