@@ -2421,12 +2421,18 @@ return (
 
           {role === "clinician" && (
             <div className="rounded-xl bg-slate-950/90 border border-sky-900/60 p-4 space-y-3 text-xs">
-              <div className="flex items-center justify-between">
+              {patient?.card_blocked ? (
+              <div className="rounded-2xl border border-rose-500/40 bg-rose-950/25 p-4 text-xs text-rose-200">
+                Card Blocked — Role-Based Access is disabled for this card.
+              </div>
+            ) : (
+<div className="flex items-center justify-between">
                 <span className="font-semibold text-sky-300">Role-Based Access (Healthcare Professionals Only)</span>
                 <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-200">
                   {clinicianVerified ? `${clinicianRole} Verified` : "Verification Required"}
                 </span>
               </div>
+            )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
@@ -2526,7 +2532,12 @@ return (
 
           {role === "emergency" && (
             <div className="rounded-xl bg-rose-950/30 border border-rose-800/60 p-4 space-y-3 text-xs">
-              <div className="flex items-center justify-between">
+              {patient?.card_blocked ? (
+              <div className="rounded-2xl border border-rose-500/40 bg-rose-950/25 p-4 text-xs text-rose-200">
+                Card Blocked — Emergency Glass-Break access is disabled for this card.
+              </div>
+            ) : (
+<div className="flex items-center justify-between">
                 <span className="font-semibold text-rose-300">
                   Emergency Glass-Break Access (Consent-Scoped Essential Info)
                 </span>
@@ -2534,6 +2545,7 @@ return (
                   {glassBreakUnlocked ? "GLASS-BREAK ACTIVE" : "LOCKED"}
                 </span>
               </div>
+            )}
               <p className="text-slate-300">
                 Available to anyone scanning the QR code when the patient is unconscious or unable to communicate—showing only essential emergency details consented by the patient.
               </p>
