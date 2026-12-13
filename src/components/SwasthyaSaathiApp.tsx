@@ -586,6 +586,11 @@ async function handlePatientLogin(e: React.FormEvent) {
   }
 
   async function handleUnlockGlassBreak() {
+    if (patient?.card_blocked) {
+      setGlassBreakUnlocked(false);
+      setStatusMessage("Card is BLOCKED (Lost/Stolen). Emergency Glass-Break is disabled.");
+      return;
+    }
     if (glassBreakUnlocked) {
       setGlassBreakUnlocked(false);
       setStatusMessage("Emergency glass-break locked.");
@@ -2464,7 +2469,11 @@ return (
                     setClinicianVerified(true);
                     await lookupPatient(cardId);
                     await loadPatientReports(cardId);
-                    setStatusMessage(`Verified ${clinicianRole}: full medical records unlocked for ${cardId}.`);
+                    if (patient?.card_blocked) {
+                  setStatusMessage("Card is BLOCKED (Lost/Stolen). Role-Based Access is disabled.");
+                  return;
+                }
+                setStatusMessage(`Verified ${clinicianRole}: full medical records unlocked for ${cardId}.`);
                   } else {
                     setClinicianVerified(false);
                     setStatusMessage("Enter a valid Healthcare Professional PIN (at least 4 characters).");
