@@ -2484,7 +2484,7 @@ return (
                 Verify Healthcare Role &amp; Load History
               </button>
 
-              {clinicianVerified ? (
+              {clinicianVerified && !patient?.card_blocked ? (
                 <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3 space-y-2">
                   <div className="font-semibold text-white">
                     Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
