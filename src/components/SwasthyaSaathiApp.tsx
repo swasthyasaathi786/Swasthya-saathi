@@ -2632,8 +2632,12 @@ return (
     className="bg-slate-800 text-white border border-slate-700 px-3.5 py-2.5 rounded-lg font-semibold cursor-pointer"
   >
     SMS Alert (Low Signal)
-  </button>
-</div>
+  </button><a
+  href="tel:108"
+  className="rounded-lg bg-red-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-red-700"
+>
+  Call Ambulance 108/102
+</a></div>
               {glassBreakUnlocked && (
                 <div className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
                   <div className="font-semibold text-rose-300">
