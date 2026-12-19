@@ -2572,7 +2572,70 @@ return (
               >
                 {glassBreakUnlocked ? "Lock Glass-Break Access" : "Unlock Emergency Glass-Break"}
               </button>
+{/* Minimal Alert Nominee / ER Buttons (Drop-in) */}
+<div className="flex flex-wrap gap-2.5 mt-3">
+  <button
+    type="button"
+    onClick={() => {
+      const targetId = patient?.card_id || cardId || "SS-JK-124485";
+      const name = patient?.full_name || "Patient";
+      const bg = patient?.blood_group || bloodGroup || "Unknown";
+      const allergiesText = patient?.allergies || allergies || "None reported";
+      const nomineePhone = (patient?.emergency_contact_phone || "").replace(/\D/g, "");
 
+      const openWhatsApp = (gpsText: string) => {
+        const msg = encodeURIComponent(
+          `EMERGENCY ALERT - Swasthya Saathi\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
+        );
+        window.open(`https://wa.me/${nomineePhone}?text=${msg}`, "_blank");
+      };
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => openWhatsApp(`https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`),
+          () => openWhatsApp("GPS unavailable"),
+          { timeout: 4000 }
+        );
+      } else {
+        openWhatsApp("GPS unavailable");
+      }
+    }}
+    className="bg-green-600 text-white px-3.5 py-2.5 rounded-lg font-semibold cursor-pointer"
+  >
+    WhatsApp Alert Nominee / ER
+  </button>
+
+  <button
+    type="button"
+    onClick={() => {
+      const targetId = patient?.card_id || cardId || "SS-JK-124485";
+      const name = patient?.full_name || "Patient";
+      const bg = patient?.blood_group || bloodGroup || "Unknown";
+      const allergiesText = patient?.allergies || allergies || "None reported";
+      const nomineePhone = (patient?.emergency_contact_phone || "").replace(/\D/g, "");
+
+      const openSms = (gpsText: string) => {
+        const msg = encodeURIComponent(
+          `EMERGENCY ALERT - Swasthya Saathi\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
+        );
+        window.location.href = `sms:${nomineePhone}?body=${msg}`;
+      };
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => openSms(`https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`),
+          () => openSms("GPS unavailable"),
+          { timeout: 4000 }
+        );
+      } else {
+        openSms("GPS unavailable");
+      }
+    }}
+    className="bg-slate-800 text-white border border-slate-700 px-3.5 py-2.5 rounded-lg font-semibold cursor-pointer"
+  >
+    SMS Alert (Low Signal)
+  </button>
+</div>
               {glassBreakUnlocked && (
                 <div className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
                   <div className="font-semibold text-rose-300">
