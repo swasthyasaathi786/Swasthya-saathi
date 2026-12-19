@@ -89,8 +89,8 @@ export default function SwasthyaSaathiApp() {
   const [statusMessage, setStatusMessage] = useState(
     "Pilot Portal Ready • Connected to Supabase"
   );
-
-  // Founder-only state
+const [erTriageNote, setErTriageNote] = useState("");
+  const [triageNoteStatus, setTriageNoteStatus] = useState("");  // Founder-only state
   const [pinInput, setPinInput] = useState("");
   const [founderUnlocked, setFounderUnlocked] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -2488,7 +2488,40 @@ return (
                 <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3 space-y-2">
                   <div className="font-semibold text-white">
                     Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
-                  </div>
+                  </div><div className="mb-3 rounded-lg border border-slate-700 bg-slate-900/60 p-3">
+  <label className="block text-xs font-semibold text-slate-300">
+    Add ER Triage Note
+  </label>
+  <textarea
+    rows={2}
+    value={erTriageNote}
+    onChange={(e) => {
+      setErTriageNote(e.target.value);
+      setTriageNoteStatus("");
+    }}
+    placeholder="Vitals, trauma notes, or ETA for incoming ER..."
+    className="mt-1.5 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white"
+  />
+  <div className="mt-2 flex items-center gap-2">
+    <button
+      type="button"
+      onClick={() => {
+        const trimmed = erTriageNote.trim();
+        if (!trimmed) return;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(trimmed).catch(() => {});
+        }
+        setTriageNoteStatus("Saved for session & copied");
+      }}
+      className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+    >
+      Save Triage Note
+    </button>
+    {triageNoteStatus && (
+      <span className="text-xs text-emerald-300">{triageNoteStatus}</span>
+    )}
+  </div>
+</div>
                   <p className="text-slate-300">
                     Age: <span className="text-white">{patient?.age ?? (age || "—")}</span> •
                     Blood Group: <span className="text-white">{patient?.blood_group || bloodGroup || "—"}</span> •
