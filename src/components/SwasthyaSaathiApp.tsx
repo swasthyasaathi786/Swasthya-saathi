@@ -2492,8 +2492,8 @@ return (
                   <div className="font-semibold text-white">
                     Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
                   </div>
-<button type="button" onClick={() => speakSummary("Blood group " + (patient?.blood_group  bloodGroup  "unknown") + ". Allergies: " + (patient?.allergies  allergies  "none") + ". " + erTriageNote)} className="mb-2 rounded-lg border border-sky-500/50 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200">🔊 Listen Aloud</button>
-  <label className="block text-xs font-semibold text-slate-300">
+<button type="button" onClick={() => speakSummary(erTriageNote || "No triage note")}>Listen Aloud</button>
+                  <label className="block text-xs font-semibold text-slate-300">
     Add ER Triage Note
   </label>
   <textarea
