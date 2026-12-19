@@ -101,8 +101,11 @@ const [erTriageNote, setErTriageNote] = useState("");
   const [medications, setMedications] = useState("");
   const [emergencyContact, setEmergencyContact] = useState("");
   const [mintedId, setMintedId] = useState("");
-  const [qrDataUrl, setQrDataUrl] = useState("");
-const [kitType, setKitType] = useState<"card" | "wristband" | "both">("both");
+  const [qrDataUrl, setQrDataUrl] = useState("");const speakSummary = (text: string) => {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+};const [kitType, setKitType] = useState<"card" | "wristband" | "both">("both");
 const [phone, setPhone] = useState("");
 const [locality, setLocality] = useState("");
 const [selfRegMode, setSelfRegMode] = useState(false);
@@ -2488,7 +2491,8 @@ return (
                 <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3 space-y-2">
                   <div className="font-semibold text-white">
                     Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
-                  </div><div className="mb-3 rounded-lg border border-slate-700 bg-slate-900/60 p-3">
+                  </div>
+<button type="button" onClick={() => speakSummary("Blood group " + (patient?.blood_group  bloodGroup  "unknown") + ". Allergies: " + (patient?.allergies  allergies  "none") + ". " + erTriageNote)} className="mb-2 rounded-lg border border-sky-500/50 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200">🔊 Listen Aloud</button>
   <label className="block text-xs font-semibold text-slate-300">
     Add ER Triage Note
   </label>
