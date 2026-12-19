@@ -2525,7 +2525,7 @@ return (
       <span className="text-xs text-emerald-300">{triageNoteStatus}</span>
     )}
   </div>
-</div>
+
                   <p className="text-slate-300">
                     Age: <span className="text-white">{patient?.age ?? (age || "—")}</span> •
                     Blood Group: <span className="text-white">{patient?.blood_group || bloodGroup || "—"}</span> •
