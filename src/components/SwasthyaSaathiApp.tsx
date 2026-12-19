@@ -2581,8 +2581,7 @@ return (
       const name = patient?.full_name || "Patient";
       const bg = patient?.blood_group || bloodGroup || "Unknown";
       const allergiesText = patient?.allergies || allergies || "None reported";
-      const nomineePhone = (patient?.emergency_contact_phone || "").replace(/\D/g, "");
-
+      const nomineePhone = (patient?.emergency_contact || "").replace(/\D/g, "");
       const openWhatsApp = (gpsText: string) => {
         const msg = encodeURIComponent(
           `EMERGENCY ALERT - Swasthya Saathi\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
@@ -2612,8 +2611,7 @@ return (
       const name = patient?.full_name || "Patient";
       const bg = patient?.blood_group || bloodGroup || "Unknown";
       const allergiesText = patient?.allergies || allergies || "None reported";
-      const nomineePhone = (patient?.emergency_contact_phone || "").replace(/\D/g, "");
-
+      const nomineePhone = (patient?.emergency_contact || "").replace(/\D/g, "");
       const openSms = (gpsText: string) => {
         const msg = encodeURIComponent(
           `EMERGENCY ALERT - Swasthya Saathi\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
