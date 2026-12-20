@@ -2698,9 +2698,10 @@ return (
   ))}
 </div>
 {glassBreakUnlocked && (
-                 <div dir={lang === "ur" ? "rtl" : "ltr"}
-className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
-                  <div className="font-semibold text-rose-300">
+<div dir={lang === "ur" ? "rtl" : "ltr"} className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
+```[span_1](start_span)[span_1](end_span)
+
+<div className="font-semibold text-rose-300">
 {t.glassBreak}/div>
 <button type="button" onClick={() => speakSummary(`${t.speechPrefix} ${patient?.full_name || fullName || cardId || t.unknown}. ${t.bloodGroup}: ${patient?.blood_group || bloodGroup || t.unknown}. ${t.speechAllergies}: ${patient?.allergies || t.noneReported}. ${t.speechConditions}: ${patient?.chronic_conditions || t.noneReported}.`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 {t.listenAloud}</button>
 <div className="flex flex-wrap items-center justify-between gap-2">
