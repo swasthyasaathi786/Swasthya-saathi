@@ -2509,7 +2509,7 @@ return (
                     Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
                   </div>
 <button type="button" onClick={() => speakSummary(`${t.speechPrefix} ${patient?.full_name || fullName || cardId || t.unknown}. ${t.bloodGroup}: ${patient?.blood_group || t.unknown}. ${t.speechAllergies}: ${patient?.allergies || t.noneReported}. ${t.speechConditions}: ${patient?.chronic_conditions || t.noneReported}. ${erTriageNote ? `${t.conditions}: ${erTriageNote}.` : ""}`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 {t.listenAloud}</button>
-label className="block text-xs font-semibold text-slate-300">
+<label className="block text-xs font-semibold text-slate-300">
     Add ER Triage Note
   </label>
   <textarea
