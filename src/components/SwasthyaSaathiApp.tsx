@@ -2747,7 +2747,7 @@ className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 
                       </span>
                     )}
                   </div>
-                </div>
+                
               
             
           
