@@ -17,7 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
-
+import { UI_TEXT, SPEECH_LANG_MAP, type LangCode } from "../translations";
 type RoleMode = "patient" | "clinician" | "emergency" | "founder";
 
 interface PatientRecord {
@@ -79,6 +79,8 @@ type ProvenanceTag = "Professionally Verified" | "Document Supported" | "Self-Re
 export default function SwasthyaSaathiApp() {
   const [portalStage, setPortalStage] = React.useState<"welcome" | "auth" | "portal">("welcome");
   const [role, setRole] = useState<RoleMode>("patient");
+  const [lang, setLang] = useState<LangCode>("en");
+const t = UI_TEXT[lang];
   const [cardId, setCardId] = useState("SS-JK-124485");
   const [patient, setPatient] = useState<PatientRecord | null>(null);
   const [loadingRecord, setLoadingRecord] = useState(false);
@@ -101,11 +103,25 @@ const [erTriageNote, setErTriageNote] = useState("");
   const [medications, setMedications] = useState("");
   const [emergencyContact, setEmergencyContact] = useState("");
   const [mintedId, setMintedId] = useState("");
-  const [qrDataUrl, setQrDataUrl] = useState("");const speakSummary = (text: string) => {
+  const [qrDataUrl, setQrDataUrl] = useState(""); 
+  const speakSummary = (text: string) => {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-};const [kitType, setKitType] = useState<"card" | "wristband" | "both">("both");
+  const utterance = new SpeechSynthesisUtterance(text);
+  const candidates = SPEECH_LANG_MAP[lang];
+  const voices = window.speechSynthesis.getVoices();
+  const matchedVoice = voices.find((v) =>
+    candidates.some((code) => v.lang.toLowerCase().startsWith(code.toLowerCase()))
+  );
+  if (matchedVoice) {
+    utterance.voice = matchedVoice;
+    utterance.lang = matchedVoice.lang;
+  } else {
+    utterance.lang = candidates[0];
+  }
+  window.speechSynthesis.speak(utterance);
+};
+const [kitType, setKitType] = useState<"card" | "wristband" | "both">("both");
 const [phone, setPhone] = useState("");
 const [locality, setLocality] = useState("");
 const [selfRegMode, setSelfRegMode] = useState(false);
@@ -2492,8 +2508,8 @@ return (
                   <div className="font-semibold text-white">
                     Detailed Medical Records &amp; History — {patient?.full_name || fullName || cardId}
                   </div>
-<button type="button" onClick={() => speakSummary(`Patient ${patient?.full_name || "unknown"}. Blood group ${patient?.blood_group || "unknown"}. Allergies ${patient?.allergies || "none reported"}. Conditions ${patient?.chronic_conditions || "none reported"}. Triage note: ${erTriageNote || "none"}`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 Listen Aloud</button>
-<label className="block text-xs font-semibold text-slate-300">
+<button type="button" onClick={() => speakSummary(`${t.speechPrefix} ${patient?.full_name || fullName || cardId || t.unknown}. ${t.bloodGroup}: ${patient?.blood_group || t.unknown}. ${t.speechAllergies}: ${patient?.allergies || t.noneReported}. ${t.speechConditions}: ${patient?.chronic_conditions || t.noneReported}. ${erTriageNote ? `${t.conditions}: ${erTriageNote}.` : ""}`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 {t.listenAloud}</button>
+label className="block text-xs font-semibold text-slate-300">
     Add ER Triage Note
   </label>
   <textarea
@@ -2675,13 +2691,19 @@ return (
 >
   Call Ambulance 108/102
 </a></div>
-              {glassBreakUnlocked && (
-                <div className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
+              
+<div className="mb-2 flex flex-wrap items-center gap-1.5">
+  {([["en", "EN"], ["hi", "हिंदी"], ["ur", "اردو"], ["ml", "മലയാളം"]] as const).map(([code, label]) => (
+    <button key={code} type="button" onClick={() => setLang(code)} className={`rounded border px-2.5 py-1 text-xs font-semibold ${lang === code ? "border-emerald-500 bg-emerald-600 text-white" : "border-slate-700 bg-slate-900 text-slate-200"}`}>{label}</button>
+  ))}
+</div>
+{glassBreakUnlocked && (
+                 <div dir={lang === "ur" ? "rtl" : "ltr"}
+className="rounded-lg border border-rose-700/60 bg-slate-950/90 p-3 space-y-1.5 text-slate-200">
                   <div className="font-semibold text-rose-300">
-                    Essential Emergency Summary (Consented Fields Only)
-                  </div>
-                  <button type="button" onClick={() => speakSummary(`Emergency profile for ${patient?.full_name || "unknown"}. Blood group ${patient?.blood_group || "unknown"}. Allergies ${patient?.allergies || "none reported"}. Conditions ${patient?.chronic_conditions || "none reported"}.`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 Listen Aloud</button>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+{t.glassBreak}/div>
+<button type="button" onClick={() => speakSummary(`${t.speechPrefix} ${patient?.full_name || fullName || cardId || t.unknown}. ${t.bloodGroup}: ${patient?.blood_group || bloodGroup || t.unknown}. ${t.speechAllergies}: ${patient?.allergies || t.noneReported}. ${t.speechConditions}: ${patient?.chronic_conditions || t.noneReported}.`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 {t.listenAloud}</button>
+<div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <strong>Blood Group:</strong>{" "}
                       {consentBloodGroup ? (patient?.blood_group || bloodGroup || "Not specified") : "Consent withheld by patient"}
