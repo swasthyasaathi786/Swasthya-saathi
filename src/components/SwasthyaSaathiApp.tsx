@@ -82,7 +82,7 @@ export default function SwasthyaSaathiApp() {
   const [role, setRole] = useState<RoleMode>("patient");
   const [lang, setLang] = useState<LangCode>("en");
 const t = UI_TEXT[lang];
-  const [cardId, setCardId] = useState("SS-JK-124485");
+  const [cardId, setCardId] = useState("HV-JK-124485");
   const [patient, setPatient] = useState<PatientRecord | null>(null);
   const [loadingRecord, setLoadingRecord] = useState(false);
 
@@ -423,7 +423,7 @@ const [allReports, setAllReports] = useState<any[]>([]);
       setQrScanPrompt(true);
       lookupPatient(scannedId);
     } else {
-      lookupPatient("SS-JK-124485");
+      lookupPatient("HV-JK-124485");
     }
   }, []);
 
@@ -654,7 +654,7 @@ async function handlePatientLogin(e: React.FormEvent) {
   }
   const generatedId =
     founderRegCardId.trim().toUpperCase() ||
-    `SS-JK-${Math.floor(100000 + Math.random() * 900000)}`;
+    `HV-JK-${Math.floor(100000 + Math.random() * 900000)}`;
   const cleanPin = (founderRegPin || "1234").trim();
   const cleanPhone = founderRegPhone.trim();
   const cleanBlood = (founderRegBlood || "O+").trim();
@@ -711,7 +711,7 @@ async function handleEnrollPilotPatient(e: React.FormEvent) {
       return;
     }
     const randomNum = Math.floor(100000 + Math.random() * 900000);
-    const newCardId = "SS-JK-" + randomNum;
+    const newCardId = "HV-JK-" + randomNum;
 
     const { error } = await supabase.from("patients").insert({
       card_id: newCardId,
@@ -1023,7 +1023,7 @@ return (
                   type="text"
                   value={cardId}
                   onChange={(e) => setCardId(e.target.value)}
-                  placeholder="e.g., SS-JK-798331"
+                  placeholder="e.g., HV-JK-798331"
                   className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white uppercase"
                 />
                 <button
@@ -1051,7 +1051,7 @@ return (
                     return;
                   }
                   const randomNum = Math.floor(100000 + Math.random() * 900000);
-                  const generatedId = "SS-JK-" + randomNum;
+                  const generatedId = "HV-JK-" + randomNum;
                   const { error } = await supabase.from("patients").insert({
                     card_id: generatedId,
                     full_name: fullName.trim(),
@@ -1241,7 +1241,7 @@ return (
                   type="text"
                   value={cardId}
                   onChange={(e) => setCardId(e.target.value.toUpperCase())}
-                  placeholder="Patient Card / QR ID (e.g. SS-JK-124485)"
+                  placeholder="Patient Card / QR ID (e.g. HV-JK-124485)"
                   className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white font-mono"
                 />
                 <input
@@ -1674,7 +1674,7 @@ return (
                     setAdminRegStatus("");
                     try {
                       const randomNum = Math.floor(100000 + Math.random() * 900000);
-                      const generatedId = "SS-JK-" + randomNum;
+                      const generatedId = "HV-JK-" + randomNum;
                       const { error } = await supabase.from("patients").insert({
                         card_id: generatedId,
                         full_name: adminRegName.trim(),
@@ -1818,7 +1818,7 @@ return (
                       type="text"
                       value={adminQrCardId}
                       onChange={(e) => setAdminQrCardId(e.target.value)}
-                      placeholder="Card ID (e.g. SS-JK-124485)"
+                      placeholder="Card ID (e.g. HV-JK-124485)"
                       className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
                     />
                     <button
@@ -2203,7 +2203,7 @@ return (
                       type="text"
                       value={patientLoginId || cardId}
                       onChange={(e) => setPatientLoginId(e.target.value)}
-                      placeholder="Patient Card ID (e.g. SS-JK-124485)"
+                      placeholder="Patient Card ID (e.g. HV-JK-124485)"
                       className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-white"
                     />
                     <input
@@ -2631,7 +2631,7 @@ return (
   <button
     type="button"
     onClick={() => {
-      const targetId = patient?.card_id || cardId || "SS-JK-124485";
+      const targetId = patient?.card_id || cardId || "HV-JK-124485";
       const name = patient?.full_name || "Patient";
       const bg = patient?.blood_group || bloodGroup || "Unknown";
       const allergiesText = patient?.allergies || allergies || "None reported";
@@ -2661,7 +2661,7 @@ return (
   <button
     type="button"
     onClick={() => {
-      const targetId = patient?.card_id || cardId || "SS-JK-124485";
+      const targetId = patient?.card_id || cardId || "HV-JK-124485";
       const name = patient?.full_name || "Patient";
       const bg = patient?.blood_group || bloodGroup || "Unknown";
       const allergiesText = patient?.allergies || allergies || "None reported";
