@@ -1887,11 +1887,11 @@ return (
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
                   <h3 className="text-base font-bold text-white">
-                    {infoModal === "about" ? "About {BRAND.name}" : "Contact Us"}
+                    {infoModal === "about" ? "About HayaVox" : "Contact Us"}
                   </h3>
                   {infoModal === "about" && (
                     <p className="text-xs font-medium text-emerald-400">
-                      Accessible Healthcare for Everyone
+                      Your medical identity when your voice is absent
                     </p>
                   )}
                 </div>
