@@ -896,7 +896,7 @@ return (
                 Welcome to {BRAND.name}
               </h1>
               <p className="text-sm md:text-base text-slate-300">
-                An Accessible Healthcare to Everyone
+                Your medical identity when your voice is absent
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
