@@ -44,7 +44,7 @@ export function LanguageSwitcher({
               active
                 ? "bg-emerald-600 text-white"
                 : "text-slate-300 hover:bg-slate-800 hover:text-white"
-            }}
+        }`}
           >
             {lang.label}
           </button>

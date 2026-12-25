@@ -1,9 +1,10 @@
+import { BRAND } from "@/config/brand";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Swasthya Saathi",
-    short_name: "Swasthya Saathi",
+    name: BRAND.name,
+    short_name: BRAND.name,
     description: "Accessible Health Information, When It Matters.",
     start_url: "/",
     scope: "/",

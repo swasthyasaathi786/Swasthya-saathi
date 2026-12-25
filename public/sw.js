@@ -1,4 +1,4 @@
-const CACHE_NAME = "swasthya-saathi-v1";
+const CACHE_NAME = "hayavox-v1";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

@@ -1,4 +1,5 @@
 "use client";
+import { BRAND } from "../config/brand";
 
 import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
@@ -35,7 +36,7 @@ interface PatientRecord {
 const FOUNDER_PIN = (process.env.NEXT_PUBLIC_FOUNDER_PIN || "124485");
 
 
-function useCleanLogoSrc(src = "/swasthya-saathi-logo.png") {
+function useCleanLogoSrc(src = "/hayavox-logo.png") {
   const [cleanSrc, setCleanSrc] = React.useState<string>(src);
   React.useEffect(() => {
     let active = true;
@@ -195,7 +196,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   const [contactEmail, setContactEmail] = useState<string>("");
   const [contactMessage, setContactMessage] = useState<string>("");
   const [contactSent, setContactSent] = useState<boolean>(false);
-  const appLogoSrc = useCleanLogoSrc("/swasthya-saathi-logo.png");
+  const appLogoSrc = useCleanLogoSrc(BRAND.logoSrc);
 
   const printQrLabelSheet = async (onlyPending: boolean) => {
     const list = onlyPending
@@ -208,7 +209,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     setStatusMessage("Generating printable A4 QR label & card sheet...");
     const QRCode = (await import("qrcode")).default;
     const baseUrl = window.location.origin;
-    const rawLogoUrl = `${baseUrl}/swasthya-saathi-logo.png`;
+    const rawLogoUrl = `${BRAND.logoSrc}`;
 
     // Strip any dark background pixels at runtime in canvas so no black box ever prints
     const logoUrl: string = await new Promise((resolve) => {
@@ -263,7 +264,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
           </div>
           <div class="band-meta">
             <div class="band-top">
-              <img class="logo" src="${logoUrl}" alt="Swasthya Saathi" />
+              <img class="logo" src="${logoUrl}" alt="{BRAND.name}" />
               <span class="band-title">Swasthyasaathi smart band</span>
             </div>
             <div class="name">${pt.full_name}</div>
@@ -278,7 +279,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
         (pt: any) => `
         <div class="id-card">
           <div class="card-header">
-            <span class="card-logo-box"><img class="card-logo" src="${logoUrl}" alt="Swasthya Saathi" /></span>
+            <span class="card-logo-box"><img class="card-logo" src="${logoUrl}" alt="{BRAND.name}" /></span>
             <span>SWASTHYA SAATHI HEALTH CARD</span>
           </div>
           <div class="card-body">
@@ -298,7 +299,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
     win.document.write(`<!doctype html>
 <html>
 <head>
-  <title>Swasthya Saathi — Printable QR Wristband & Card Sheet</title>
+  <title>{BRAND.name} — Printable QR Wristband & Card Sheet</title>
   <style>
     @page { size: A4; margin: 10mm; }
     body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -366,7 +367,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
 <body>
     <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
 <div class="band-grid">${wristbandHtml}</div>
-<h2>2. Swasthya Saathi Health Cards (85.6 mm × 54 mm)</h2>
+<h2>2. {BRAND.name} Health Cards (85.6 mm × 54 mm)</h2>
   
         ${cardHtml}
       </body>
@@ -583,7 +584,7 @@ async function handlePatientLogin(e: React.FormEvent) {
   async function handleToggleCardBlock() {
     if (!patient?.card_id) return;
     const nextBlocked = !Boolean(patient.card_blocked);
-    if (nextBlocked && !window.confirm("Block this Swasthya Saathi card/wristband due to loss or theft? Public QR scans will be disabled until unblocked.")) {
+    if (nextBlocked && !window.confirm("Block this {BRAND.name} card/wristband due to loss or theft? Public QR scans will be disabled until unblocked.")) {
       return;
     }
     setBlockingCard(true);
@@ -886,13 +887,13 @@ return (
           <div className="max-w-xl w-full rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center space-y-6 shadow-2xl">
             <img
               src={appLogoSrc}
-              alt="Swasthya Saathi"
+              alt="{BRAND.name}"
               className="w-24 h-24 mx-auto rounded-2xl p-2 shadow-md bg-[#064e3b] bg-white object-contain"
             />
             <div className="space-y-2">
               
               <h1 className="text-2xl md:text-3xl font-bold text-white">
-                Welcome to Swasthya Saathi
+                Welcome to {BRAND.name}
               </h1>
               <p className="text-sm md:text-base text-slate-300">
                 An Accessible Healthcare to Everyone
@@ -964,7 +965,7 @@ return (
               <div className="flex items-center gap-3">
                 <img
                   src={appLogoSrc}
-                  alt="Swasthya Saathi"
+                  alt="{BRAND.name}"
                   className="w-10 h-10 rounded-xl p-1 bg-[#064e3b] bg-white object-contain"
                 />
                 <div>
@@ -1016,7 +1017,7 @@ return (
                 className="space-y-3"
               >
                 <label className="block text-xs text-slate-400">
-                  Enter Your Swasthya Saathi Patient ID
+                  Enter Your {BRAND.name} Patient ID
                 </label>
                 <input
                   type="text"
@@ -1865,7 +1866,7 @@ return (
                       )}
                       <a
                         href={adminQrDataUrl}
-                        download={`${adminQrCardId || "swasthya-saathi-qr"}.png`}
+                        download={`${adminQrCardId || "hayavox-qr"}.png`}
                         className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-700"
                       >
                         Download QR PNG
@@ -1886,7 +1887,7 @@ return (
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
                   <h3 className="text-base font-bold text-white">
-                    {infoModal === "about" ? "About Swasthya Saathi" : "Contact Us"}
+                    {infoModal === "about" ? "About {BRAND.name}" : "Contact Us"}
                   </h3>
                   {infoModal === "about" && (
                     <p className="text-xs font-medium text-emerald-400">
@@ -1906,7 +1907,7 @@ return (
               {infoModal === "about" ? (
                 <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
                   <p>
-                    Swasthya Saathi is an affordable and accessible healthcare identification system designed to support older adults and persons with disabilities. It acts as a voice for individuals who cannot communicate—especially during medical emergencies.
+                    {BRAND.name} is an affordable and accessible healthcare identification system designed to support older adults and persons with disabilities. It acts as a voice for individuals who cannot communicate—especially during medical emergencies.
                   </p>
                   <p>
                     Our mission is to make essential health information easier to access through QR-enabled identification, wearable technology, and accessible digital services.
@@ -2054,7 +2055,7 @@ return (
                         rows={4}
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
-                        placeholder={`Type your ${contactTopic.toLowerCase()} for Swasthya Saathi... *`}
+                        placeholder={`Type your ${contactTopic.toLowerCase()} for {BRAND.name}... *`}
                         className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white"
                       />
 
@@ -2637,7 +2638,7 @@ return (
       const nomineePhone = (patient?.emergency_contact || "").replace(/\D/g, "");
       const openWhatsApp = (gpsText: string) => {
         const msg = encodeURIComponent(
-          `EMERGENCY ALERT - Swasthya Saathi\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
+          `EMERGENCY ALERT - ${BRAND.name}\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
         );
         window.open(`https://wa.me/${nomineePhone}?text=${msg}`, "_blank");
       };
@@ -2667,7 +2668,7 @@ return (
       const nomineePhone = (patient?.emergency_contact || "").replace(/\D/g, "");
       const openSms = (gpsText: string) => {
         const msg = encodeURIComponent(
-          `EMERGENCY ALERT - Swasthya Saathi\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
+          `EMERGENCY ALERT - ${BRAND.name}\nID: ${targetId} | Name: ${name}\nBlood Group: ${bg} | Allergies: ${allergiesText}\nLocation: ${gpsText}\nSent via Emergency Glass-Break.`
         );
         window.location.href = `sms:${nomineePhone}?body=${msg}`;
       };
@@ -2702,7 +2703,9 @@ return (
 ```[span_1](start_span)[span_1](end_span)
 
 <div className="font-semibold text-rose-300">
-{t.glassBreak}/div>
+{t.glassBreak}</div>
+  </div>
+)}
 <button type="button" onClick={() => speakSummary(`${t.speechPrefix} ${patient?.full_name || fullName || cardId || t.unknown}. ${t.bloodGroup}: ${patient?.blood_group || bloodGroup || t.unknown}. ${t.speechAllergies}: ${patient?.allergies || t.noneReported}. ${t.speechConditions}: ${patient?.chronic_conditions || t.noneReported}.`)} className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-950/70 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-900/70">🔊 {t.listenAloud}</button>
 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -2754,6 +2757,8 @@ return (
           
 
 
+          </div>
+          )}
         </section>
 </div>
   );

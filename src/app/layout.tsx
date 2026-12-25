@@ -1,3 +1,4 @@
+import { BRAND } from "@/config/brand";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -17,13 +18,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Swasthya Saathi",
+  title: BRAND.name,
   description: "Accessible Health Information, When It Matters.",
-  applicationName: "Swasthya Saathi",
+  applicationName: BRAND.name,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Swasthya Saathi",
+    title: BRAND.name,
   },
   icons: {
     icon: [

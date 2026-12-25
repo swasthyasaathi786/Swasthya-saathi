@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 const ALLOWED_TOPICS = new Set(["Question", "Doubt", "Feedback", "Query"]);
-const DESTINATION_EMAIL = "swasthyasaathi.connect@gmail.com";
+const DESTINATION_EMAIL = "hayavox.official@yahoo.com";
 
 export async function POST(req: Request) {
   try {
@@ -23,14 +23,14 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error:
-            "Email service is not configured yet (RESEND_API_KEY missing). Add RESEND_API_KEY to .env.local to deliver messages to swasthyasaathi.connect@gmail.com.",
+            "Email service is not configured yet (RESEND_API_KEY missing). Add RESEND_API_KEY to .env.local to deliver messages to hayavox.official@yahoo.com.",
         },
         { status: 503 }
       );
     }
 
     const fromAddress =
-      process.env.CONTACT_FROM_EMAIL?.trim() || "Swasthya Saathi <onboarding@resend.dev>";
+      process.env.CONTACT_FROM_EMAIL?.trim() || "HayaVox <onboarding@resend.dev>";
 
     const textBody = [
       `Type: ${topic}`,
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
         from: fromAddress,
         to: [DESTINATION_EMAIL],
         ...(email ? { reply_to: email } : {}),
-        subject: `[Swasthya Saathi ${topic}] from ${name}`,
+        subject: `[HayaVox ${topic}] from ${name}`,
         text: textBody,
       }),
     });
