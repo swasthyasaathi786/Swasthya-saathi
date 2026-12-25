@@ -265,7 +265,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
           <div class="band-meta">
             <div class="band-top">
               <img class="logo" src="${logoUrl}" alt="{BRAND.name}" />
-              <span class="band-title">Swasthyasaathi smart band</span>
+              <span class="band-title">HayaVox smart band</span>
             </div>
             <div class="name">${pt.full_name}</div>
             <div class="id">${pt.card_id}</div>
@@ -280,7 +280,7 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
         <div class="id-card">
           <div class="card-header">
             <span class="card-logo-box"><img class="card-logo" src="${logoUrl}" alt="{BRAND.name}" /></span>
-            <span>SWASTHYA SAATHI HEALTH CARD</span>
+            <span>HayaVox health card</span>
           </div>
           <div class="card-body">
             <div class="card-qr-col">
@@ -1918,10 +1918,10 @@ return (
                   <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-slate-400">Email:</span>
                     <a
-                      href="mailto:swasthyasaathi.connect@gmail.com"
+                      href="mailto:hayavox.official@yahoo.com"
                       className="font-mono font-semibold text-emerald-400 hover:underline"
                     >
-                      swasthyasaathi.connect@gmail.com
+                      hayavox.official@yahoo.com
                     </a>
                   </div>
 
@@ -1932,10 +1932,10 @@ return (
                         Thank you, <strong className="text-white">{contactName || "friend"}</strong>. Your{" "}
                         <span className="lowercase text-emerald-300">{contactTopic}</span> has been submitted, and you can also reach us anytime at{" "}
                         <a
-                          href="mailto:swasthyasaathi.connect@gmail.com"
+                          href="mailto:hayavox.official@yahoo.com"
                           className="text-emerald-300 underline"
                         >
-                          swasthyasaathi.connect@gmail.com
+                          hayavox.official@yahoo.com
                         </a>
                         .
                       </p>
@@ -1997,7 +1997,7 @@ return (
                             return;
                           }
                           setContactSent(true);
-                          setStatusMessage(`${contactTopic} sent to swasthyasaathi.connect@gmail.com.`);
+                          setStatusMessage(`${contactTopic} sent to hayavox.official@yahoo.com.`);
                         } catch {
                           const errMsg = "Network error while sending your message.";
                           setContactError(errMsg);
