@@ -365,9 +365,9 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
 </style>
 </head>
 <body>
-    <h2>1. Swasthyasaathi smart band Stickers (21 mm × 48 mm)</h2>
+    <h2>1. HayaVox smartband (21 mm × 48 mm)</h2>
 <div class="band-grid">${wristbandHtml}</div>
-<h2>2. {BRAND.name} Health Cards (85.6 mm × 54 mm)</h2>
+<h2>2. HayaVox QR card (85.6 mm × 54 mm)</h2>
   
         ${cardHtml}
       </body>
