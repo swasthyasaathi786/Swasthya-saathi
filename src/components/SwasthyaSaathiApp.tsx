@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { UI_TEXT, SPEECH_LANG_MAP, type LangCode } from "../translations";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { PageTranslator } from "./PageTranslator";
 type RoleMode = "patient" | "clinician" | "emergency" | "founder";
 
 interface PatientRecord {
@@ -80,7 +82,19 @@ type ProvenanceTag = "Professionally Verified" | "Document Supported" | "Self-Re
 export default function SwasthyaSaathiApp() {
   const [portalStage, setPortalStage] = React.useState<"welcome" | "auth" | "portal">("welcome");
   const [role, setRole] = useState<RoleMode>("patient");
+  
+
   const [lang, setLang] = useState<LangCode>("en");
+  useEffect(() => {
+    const onLangChange = (e: Event) => {
+      const next = (e as CustomEvent<LangCode>).detail;
+      if (next === "en" || next === "hi" || next === "ur" || next === "ml") {
+        setLang(next);
+      }
+    };
+    window.addEventListener("hayavox:lang-change", onLangChange);
+    return () => window.removeEventListener("hayavox:lang-change", onLangChange);
+  }, []);
 const t = UI_TEXT[lang];
   const [cardId, setCardId] = useState("HV-JK-124485");
   const [patient, setPatient] = useState<PatientRecord | null>(null);
@@ -362,11 +376,17 @@ const [allPatients, setAllPatients] = useState<any[]>([]);
   font-size: 11px;
   line-height: 1.45;
 }
-</style>
+
+      @media print { .no-print { display: none !important; } }
+      .pdf-bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 10px; justify-content: flex-end; padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155; }
+      .pdf-btn { background: #10b981; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
+      .pdf-btn:hover { background: #059669; }
+    </style>
 </head>
 <body>
     <h2>1. HayaVox smartband (21 mm × 48 mm)</h2>
-<div class="band-grid">${wristbandHtml}</div>
+<div class="pdf-bar no-print"><button type="button" class="pdf-btn" onclick="window.print()">Print / Save as PDF</button></div>
+        <div class="band-grid">${wristbandHtml}</div>
 <h2>2. HayaVox QR card (85.6 mm × 54 mm)</h2>
   
         ${cardHtml}
@@ -885,6 +905,8 @@ return (
       {portalStage === "welcome" && (
         <section className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-xl w-full rounded-3xl border border-slate-800 bg-slate-900/90 p-8 text-center space-y-6 shadow-2xl">
+            <div className="flex justify-center"><LanguageSwitcher />
+              <PageTranslator lang={lang} /></div>
             <img
               src={appLogoSrc}
               alt="{BRAND.name}"
@@ -905,7 +927,7 @@ return (
                 onClick={() => setPortalStage("auth")}
                 className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3.5 text-sm font-semibold text-white transition"
               >
-                Register &amp; Log In
+                Register & Log In
               </button>
               <button
                 type="button"
@@ -970,7 +992,7 @@ return (
                 />
                 <div>
                   <div className="text-xs text-emerald-400 font-semibold">Account Portal</div>
-                  <h2 className="text-lg font-bold text-white">Register &amp; Log In</h2>
+                  <h2 className="text-lg font-bold text-white">Register & Log In</h2>
                 </div>
               </div>
               <button
